@@ -2,8 +2,13 @@
  * All portfolio content lives here. Edit this file to update the site.
  * Everything except the name and role is placeholder text.
  *
- * - profile.photo:       set to e.g. "assets/photo.jpg" to replace the doodle placeholder.
+ * - profile.photo:       your photo; leave "" to show the doodle placeholder.
+ * - certificates[]:      add one entry per certificate (put the image in assets/Certificates/).
  * - projects[].images:   screenshot paths; leave "src" empty to show a placeholder.
+ * - projects[].highlight: optional short label; highlights the note on the board
+ *                        (highlightDetail is the longer line shown on the project page).
+ * - projects[].thumb:    optional screenshot shown as the snippet on the sticky note.
+ *                        If left out, the first image with a "src" is used.
  * - projects[].role/tech: optional; empty values are hidden on the page.
  * - projects[].links:    "demo" and "repo" URLs; leave one "" to show a "coming soon" placeholder button.
  * - hackathons[].date:   "YYYY-MM"; entries are shown newest first.
@@ -18,7 +23,7 @@ window.PORTFOLIO = {
       "I plan the roadmap and I write the code. I like turning messy ideas into clear sprints, then shipping them end to end, from database to UI.",
       "This is placeholder text: swap in a few lines about what you build, the teams you've led, and what you're looking for next."
     ],
-    photo: "",
+    photo: "assets/MyPicture/Narido.jpg",
     photoCaption: "me, probably planning a sprint"
   },
 
@@ -29,6 +34,9 @@ window.PORTFOLIO = {
       year: "2026",
       role: "",
       tech: ["Next.js", "React Native (Expo)", "NestJS", "Prisma", "PostgreSQL", "Socket.IO", "TypeScript"],
+      thumb: "assets/eaglepoint/eaglepoint_02_admin_dashboard.jpg",
+      highlight: "Implemented by the PAGC",
+      highlightDetail: "Implemented and in use at the Philippine Army Golf Course (PAGC)",
       description: [
         "EaglePoint digitizes the daily operations of the Philippine Army Golf Course: reservations, player dispatching, and live bay monitoring.",
         "Each staff role gets its own module. Cashiers register civilian players for timed sessions, dispatchers assign players to open bays, ball handlers confirm ball pickup to start the session timer, and admins see every bay, staff member, and ball bucket in real time. Military members skip the cashier and go straight to the dispatcher queue."
@@ -130,6 +138,18 @@ window.PORTFOLIO = {
       role: "Backend Dev",
       result: "Participant",
       note: "Placeholder: visualized public transport delays from open data."
+    }
+  ],
+
+  // image: certificate file; verify: optional link where the credential can be checked.
+  certificates: [
+    {
+      title: "Information Technology Specialist: Databases",
+      issuer: "Certiport · Pearson",
+      date: "November 16, 2026",
+      credentialId: "r6kA-uSrC",
+      verify: "https://verify.certiport.com",
+      image: "assets/Certificates/Narido_DBMS_CERTIFICATE.png"
     }
   ],
 

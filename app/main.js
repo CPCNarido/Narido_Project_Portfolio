@@ -77,14 +77,29 @@
   }
 
   // ---------- projects ----------
+  // Small taped snapshot on the note: the project's first screenshot, or a doodle placeholder.
+  function noteThumb(p, i) {
+    const first = p.thumb || ((p.images || []).find((img) => img.src) || {}).src;
+    const inner = first
+      ? `<img src="${esc(first)}" alt="" loading="lazy">`
+      : `${doodles.picture}`;
+    return `
+      <span class="note-thumb" style="--tilt:${i % 2 ? -2 : 2}deg" aria-hidden="true">
+        <span class="tape" aria-hidden="true"></span>
+        <span class="note-thumb-img${first ? '' : ' is-empty'}">${inner}</span>
+      </span>`;
+  }
+
   function renderProjects(projects) {
     const board = $('project-board');
     board.innerHTML = projects
       .map(
         (p, i) => `
-        <button type="button" class="note note-${NOTE_COLORS[i % NOTE_COLORS.length]}"
+        <button type="button" class="note note-${NOTE_COLORS[i % NOTE_COLORS.length]}${p.highlight ? ' note--featured' : ''}"
                 style="--tilt:${tilt(i)}deg" data-index="${i}" aria-haspopup="dialog">
           <span class="pin" aria-hidden="true"></span>
+          ${p.highlight ? `<span class="featured-label">${esc(p.highlight)}</span>` : ''}
+          ${noteThumb(p, i)}
           <span class="note-title">${esc(p.title)}</span>
           <span class="note-summary">${esc(p.summary)}</span>
           ${p.tech && p.tech.length ? `<span class="tags">${tagList(p.tech)}</span>` : ''}
@@ -140,6 +155,7 @@
     return `
       ${meta ? `<p class="page-meta">${meta}</p>` : ''}
       <h2 class="heading page-title" id="page-title">${esc(p.title)}</h2>
+      ${p.highlight ? `<p class="featured-banner">${esc(p.highlightDetail || p.highlight)}</p>` : ''}
       ${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
       <div class="snapshots">${snapshots}</div>
       ${tech}
@@ -212,6 +228,28 @@
       .join('');
   }
 
+  // ---------- certificates ----------
+  function renderCertificates(certs) {
+    $('cert-grid').innerHTML = (certs || [])
+      .map(
+        (c, i) => `
+        <article class="cert" style="--tilt:${i % 2 ? 1.2 : -1.2}deg">
+          <span class="tape tape-left" aria-hidden="true"></span>
+          <span class="tape tape-right" aria-hidden="true"></span>
+          <a class="cert-img" href="${esc(c.image)}" target="_blank" rel="noopener" title="Open full size">
+            <img src="${esc(c.image)}" alt="${esc(c.title)} certificate" loading="lazy">
+          </a>
+          <div class="cert-body">
+            <h3 class="cert-title">${esc(c.title)}</h3>
+            <p class="cert-meta">${[c.issuer, c.date].filter(Boolean).map(esc).join(' &middot; ')}</p>
+            ${c.credentialId ? `<p class="cert-id">Credential ID: <code>${esc(c.credentialId)}</code></p>` : ''}
+            ${c.verify ? `<a class="cert-verify" href="${esc(c.verify)}"${linkAttrs(c.verify)}>Verify credential &rarr;</a>` : ''}
+          </div>
+        </article>`
+      )
+      .join('');
+  }
+
   // ---------- links ----------
   function renderLinks() {
     $('links-intro').textContent = data.linksIntro;
@@ -254,6 +292,7 @@
   renderProjects(data.projects);
   renderSkills(data.skills);
   renderHackathons(data.hackathons);
+  renderCertificates(data.certificates);
   renderLinks();
   trackSections();
 })();
