@@ -3,69 +3,103 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07090f">
   <title>Portfolio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Notebook divider tabs -->
-  <nav class="tabs" aria-label="Sections">
-    <a class="tab" href="#intro">Intro</a>
-    <a class="tab" href="#projects">Projects</a>
-    <a class="tab" href="#skills">Skills</a>
-    <a class="tab" href="#hackathons">Hackathons</a>
-    <a class="tab" href="#certificates">Certificates</a>
-    <a class="tab" href="#links">Links</a>
-  </nav>
+  <div class="bg-grid" aria-hidden="true"></div>
 
-  <main class="notebook">
-    <section id="intro" class="section intro"></section>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#intro"><span class="brand-mark" id="brand-mark"></span><span id="brand-name"></span></a>
+      <nav class="nav" aria-label="Sections">
+        <a class="nav-link" href="#projects">Projects</a>
+        <a class="nav-link" href="#skills">Skills</a>
+        <a class="nav-link" href="#hackathons">Hackathons</a>
+        <a class="nav-link" href="#certificates">Certificates</a>
+        <a class="nav-link nav-link--cta" href="#links">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="intro" class="hero">
+      <div class="glow glow--a" aria-hidden="true"></div>
+      <div class="glow glow--b" aria-hidden="true"></div>
+      <div class="container" id="hero"></div>
+    </section>
 
     <section id="projects" class="section">
-      <h2 class="heading">Projects</h2>
-      <p class="hint">
-        psst&hellip; click a note to tear out its page
-        <svg class="hint-arrow" viewBox="0 0 60 40" aria-hidden="true"><path d="M4 6 C 20 2, 38 10, 44 30"/><path d="M34 26 L 45 32 L 50 20"/></svg>
-      </p>
-      <div class="board" id="project-board"></div>
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Selected work</p>
+          <h2 class="section-title">Projects</h2>
+          <p class="section-sub">Systems I've planned, built, and shipped, from database to interface.</p>
+        </header>
+        <div id="featured"></div>
+        <div class="project-grid" id="project-grid"></div>
+      </div>
     </section>
 
     <section id="skills" class="section">
-      <h2 class="heading">Skills</h2>
-      <p class="hint">things I can check off the list</p>
-      <div class="skill-grid" id="skill-grid"></div>
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Capabilities</p>
+          <h2 class="section-title">Skills</h2>
+        </header>
+        <div class="skill-grid" id="skill-grid"></div>
+      </div>
     </section>
 
     <section id="hackathons" class="section">
-      <h2 class="heading">Contests &amp; Hackathons</h2>
-      <p class="hint">ticket stubs I kept from late nights &amp; lots of coffee</p>
-      <div class="tickets" id="ticket-list"></div>
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Competitions</p>
+          <h2 class="section-title">Contests &amp; Hackathons</h2>
+        </header>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
     </section>
 
     <section id="certificates" class="section">
-      <h2 class="heading">Certificates</h2>
-      <p class="hint">taped to the page. Click one to see it full size</p>
-      <div class="cert-grid" id="cert-grid"></div>
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Credentials</p>
+          <h2 class="section-title">Certificates</h2>
+        </header>
+        <div class="cert-grid" id="cert-grid"></div>
+      </div>
     </section>
 
     <section id="links" class="section">
-      <h2 class="heading">Links</h2>
-      <p class="hint" id="links-intro"></p>
-      <div class="link-row" id="link-row"></div>
-      <p class="signoff" id="signoff"></p>
+      <div class="container">
+        <div class="contact reveal">
+          <div class="glow glow--c" aria-hidden="true"></div>
+          <p class="kicker">Contact</p>
+          <h2 class="contact-title">Let's work together</h2>
+          <p class="section-sub" id="links-intro"></p>
+          <div class="link-row" id="link-row"></div>
+        </div>
+      </div>
     </section>
-
-    <footer class="footer" id="footer"></footer>
   </main>
 
-  <!-- Torn-out notebook page (project details) -->
-  <div class="overlay" id="overlay" hidden>
-    <div class="overlay-backdrop" data-close></div>
-    <article class="page" role="dialog" aria-modal="true" aria-labelledby="page-title">
-      <button type="button" class="page-close" data-close aria-label="Close project details">&times;</button>
-      <div class="page-scroll" id="page-scroll"></div>
+  <footer class="site-footer">
+    <div class="container footer-inner" id="footer"></div>
+  </footer>
+
+  <!-- Project details -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" data-close aria-label="Close project details">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-body" id="modal-body"></div>
     </article>
   </div>
 

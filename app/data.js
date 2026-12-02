@@ -2,29 +2,27 @@
  * All portfolio content lives here. Edit this file to update the site.
  * Everything except the name and role is placeholder text.
  *
- * - profile.photo:       your photo; leave "" to show the doodle placeholder.
+ * - profile.photo:       your photo; leave "" to show a placeholder.
  * - certificates[]:      add one entry per certificate (put the image in assets/Certificates/).
  * - projects[].images:   screenshot paths; leave "src" empty to show a placeholder.
- * - projects[].highlight: optional short label; highlights the note on the board
- *                        (highlightDetail is the longer line shown on the project page).
- * - projects[].thumb:    optional screenshot shown as the snippet on the sticky note.
+ * - projects[].highlight: optional short label; shows the project as a large featured case study
+ *                        with this badge (highlightDetail is the longer line shown in the project details).
+ * - projects[].thumb:    optional screenshot shown on the project card.
  *                        If left out, the first image with a "src" is used.
  * - projects[].role/tech: optional; empty values are hidden on the page.
- * - projects[].links:    "demo" and "repo" URLs; leave one "" to show a "coming soon" placeholder button.
+ * - projects[].links:    "demo" and "repo" URLs; leave one "" to show a disabled "Coming soon" button.
  * - hackathons[].date:   "YYYY-MM"; entries are shown newest first.
  * - links[].icon:        one of "cv", "linkedin", "github", "email".
  */
 window.PORTFOLIO = {
   profile: {
-    greeting: "Hi there, I'm",
     name: "Christian Paul Narido",
     role: "Full Stack Project Manager",
     bio: [
       "I plan the roadmap and I write the code. I like turning messy ideas into clear sprints, then shipping them end to end, from database to UI.",
       "This is placeholder text: swap in a few lines about what you build, the teams you've led, and what you're looking for next."
     ],
-    photo: "assets/MyPicture/Narido.jpg",
-    photoCaption: "me, probably planning a sprint"
+    photo: "assets/MyPicture/Narido.jpg"
   },
 
   projects: [
@@ -35,7 +33,7 @@ window.PORTFOLIO = {
       role: "",
       tech: ["Next.js", "React Native (Expo)", "NestJS", "Prisma", "PostgreSQL", "Socket.IO", "TypeScript"],
       thumb: "assets/eaglepoint/eaglepoint_02_admin_dashboard.jpg",
-      highlight: "Implemented by the PAGC",
+      highlight: "Implemented at PAGC",
       highlightDetail: "Implemented and in use at the Philippine Army Golf Course (PAGC)",
       description: [
         "EaglePoint digitizes the daily operations of the Philippine Army Golf Course: reservations, player dispatching, and live bay monitoring.",
@@ -161,5 +159,5 @@ window.PORTFOLIO = {
     { label: "Email me", href: "mailto:christian.narido@example.com", icon: "email" }
   ],
 
-  signoff: "Thanks for flipping through my notebook!"
+  signoff: "Thanks for visiting."
 };
