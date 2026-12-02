@@ -32,8 +32,10 @@
   };
 
   const tagList = (tech) => (tech || []).map((t) => `<li class="tag">${esc(t)}</li>`).join('');
-  const formatMonth = (ym) => {
-    const [y, m] = ym.split('-').map(Number);
+  // "2026" -> "2026", "2026-03" -> "Mar 2026"
+  const formatDate = (d) => {
+    const [y, m] = String(d).split('-').map(Number);
+    if (!m) return String(y);
     return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   };
   const hostOf = (url) => { try { return new URL(url).host; } catch (e) { return ''; } };
@@ -80,68 +82,128 @@
     document.title = `${p.name} · ${p.role}`;
   }
 
-  // ---------- projects ----------
+  // ---------- projects: Cover Flow ----------
   const browserFrame = (src, url) => `
     <div class="browser">
       <div class="browser-bar"><span></span><span></span><span></span>${url ? `<em>${esc(url)}</em>` : ''}</div>
-      <div class="browser-view">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="media-empty">${icons.image}</span>`}</div>
+      <div class="browser-view">${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : `<span class="media-empty">${icons.image}</span>`}</div>
     </div>`;
 
-  function renderProjects(projects) {
-    const indexed = projects.map((p, i) => ({ p, i }));
-    const featured = indexed.filter(({ p }) => p.highlight);
-    const rest = indexed.filter(({ p }) => !p.highlight);
+  const showcase = { pos: 0, n: 0, slides: [], dots: [] };
+  const mod = (a, n) => ((a % n) + n) % n;
+  // shortest signed distance from a to b around a loop of n items
+  const loopOffset = (b, a, n) => {
+    let d = mod(b - a, n);
+    if (d > n / 2) d -= n;
+    return d;
+  };
 
-    $('featured').innerHTML = featured
-      .map(({ p, i }) => {
+  function renderProjects(projects) {
+    // highlighted projects come first, so the showcase opens on them
+    const order = projects
+      .map((p, i) => ({ p, i }))
+      .sort((a, b) => (b.p.highlight ? 1 : 0) - (a.p.highlight ? 1 : 0));
+
+    const stage = $('stage');
+    stage.innerHTML = order
+      .map(({ p, i }, k) => {
         const pl = p.links || {};
         return `
-        <article class="featured reveal">
-          <div class="featured-text">
-            <p class="badge">${icons.shield}${esc(p.highlight)}</p>
-            <h3 class="featured-title">${esc(p.title)}</h3>
-            <p class="featured-summary">${esc(p.summary)}</p>
-            <p class="featured-desc">${esc(p.description[0] || '')}</p>
-            ${p.tech && p.tech.length ? `<ul class="tags">${tagList(p.tech)}</ul>` : ''}
-            <div class="featured-actions">
-              <button type="button" class="btn btn--primary" data-open="${i}" aria-haspopup="dialog">Read case study ${icons.arrow}</button>
-              ${pl.demo ? `<a class="btn btn--ghost" href="${esc(pl.demo)}"${linkAttrs(pl.demo)}>${icons.demo} Live site</a>` : ''}
-              ${pl.repo ? `<a class="icon-btn" href="${esc(pl.repo)}"${linkAttrs(pl.repo)} aria-label="${esc(p.title)} source code">${icons.github}</a>` : ''}
-            </div>
-          </div>
-          <button type="button" class="featured-media" data-open="${i}" aria-label="Open ${esc(p.title)} details">
-            ${browserFrame(thumbOf(p), hostOf(pl.demo))}
-          </button>
-        </article>`;
-      })
-      .join('');
-
-    $('project-grid').innerHTML = rest
-      .map(({ p, i }) => {
-        const thumb = thumbOf(p);
-        return `
-        <article class="card reveal">
-          <button type="button" class="card-hit" data-open="${i}" aria-haspopup="dialog" aria-label="Open ${esc(p.title)} details"></button>
-          <div class="card-media">
-            ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy">` : `<span class="media-empty">${icons.image}</span>`}
-          </div>
-          <div class="card-body">
-            <div class="card-top">
-              <h3 class="card-title">${esc(p.title)}</h3>
+        <article class="slide${p.highlight ? ' slide--featured' : ''}" data-slide="${k}" data-project="${i}"
+                 aria-roledescription="slide" aria-label="${k + 1} of ${order.length}: ${esc(p.title)}">
+          <div class="slide-face">
+          ${browserFrame(thumbOf(p), hostOf(pl.demo))}
+          <div class="slide-body">
+            <div class="slide-top">
+              ${p.highlight ? `<p class="badge">${icons.shield}${esc(p.highlight)}</p>` : ''}
               ${p.year ? `<span class="card-year">${esc(p.year)}</span>` : ''}
             </div>
-            <p class="card-summary">${esc(p.summary)}</p>
+            <h3 class="slide-title">${esc(p.title)}</h3>
+            <p class="slide-summary">${esc(p.summary)}</p>
             ${p.tech && p.tech.length ? `<ul class="tags">${tagList(p.tech)}</ul>` : ''}
-            <span class="card-more">View project ${icons.arrow}</span>
+            <button type="button" class="slide-open" data-open="${i}" aria-haspopup="dialog">View case study ${icons.arrow}</button>
+          </div>
           </div>
         </article>`;
       })
       .join('');
 
-    $('projects').addEventListener('click', (e) => {
-      const trigger = e.target.closest('[data-open]');
-      if (trigger) openProject(Number(trigger.dataset.open), trigger);
+    showcase.n = order.length;
+    showcase.slides = [...stage.querySelectorAll('.slide')];
+    $('dots').innerHTML = order
+      .map(({ p }, k) => `<button type="button" class="dot" data-dot="${k}" aria-label="Show ${esc(p.title)}"></button>`)
+      .join('');
+    showcase.dots = [...document.querySelectorAll('.dot')];
+
+    // clicking the front slide opens it; clicking a side slide brings it to the front
+    let dragged = false;
+    stage.addEventListener('click', (e) => {
+      if (dragged) { dragged = false; return; }
+      const slide = e.target.closest('.slide');
+      if (!slide) return;
+      const k = Number(slide.dataset.slide);
+      if (k === mod(showcase.pos, showcase.n)) openProject(Number(slide.dataset.project), slide.querySelector('.slide-open'));
+      else goTo(k);
     });
+
+    // drag or swipe to move between slides
+    let startX = null;
+    stage.addEventListener('pointerdown', (e) => { startX = e.clientX; dragged = false; });
+    stage.addEventListener('pointerup', (e) => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 50) { dragged = true; step(dx < 0 ? 1 : -1); }
+    });
+    stage.addEventListener('pointercancel', () => { startX = null; });
+
+    stage.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+      if (e.key === 'Enter' && e.target === stage) {
+        const front = showcase.slides[mod(showcase.pos, showcase.n)];
+        openProject(Number(front.dataset.project), front.querySelector('.slide-open'));
+      }
+    });
+
+    document.querySelectorAll('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => step(Number(b.dataset.step))));
+    $('dots').addEventListener('click', (e) => {
+      const d = e.target.closest('[data-dot]');
+      if (d) goTo(Number(d.dataset.dot));
+    });
+
+    layout();
+  }
+
+  function step(delta) { showcase.pos += delta; layout(); }
+  function goTo(k) { showcase.pos += loopOffset(k, mod(showcase.pos, showcase.n), showcase.n); layout(); }
+
+  function layout() {
+    const { n, pos, slides } = showcase;
+    if (!n) return;
+    const front = mod(pos, n);
+
+    slides.forEach((slide, k) => {
+      // the front slide faces you; the others tilt away and dim
+      const off = loopOffset(k, front, n);
+      const dist = Math.abs(off);
+      slide.style.transform = `translateX(${off * 62}%) translateZ(${-dist * 260}px) rotateY(${-off * 42}deg)`;
+      slide.style.zIndex = String(300 - dist);
+      slide.style.setProperty('--dim', dist ? '0.5' : '1');
+      slide.style.visibility = dist > 2 ? 'hidden' : '';
+      const isFront = k === front;
+      slide.classList.toggle('is-front', isFront);
+      slide.setAttribute('aria-hidden', String(!isFront));
+      slide.querySelector('.slide-open').tabIndex = isFront ? 0 : -1;
+    });
+
+    showcase.dots.forEach((d, k) => {
+      if (k === front) d.setAttribute('aria-current', 'true');
+      else d.removeAttribute('aria-current');
+    });
+    const title = slides[front].querySelector('.slide-title').textContent;
+    $('showcase-count').textContent = `${String(front + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')} · ${title}`;
   }
 
   // ---------- project modal ----------
@@ -221,25 +283,47 @@
   }
 
   // ---------- hackathons ----------
+  // photo / certificate slots show a placeholder until a file path is filled in
+  const proofSlot = (src, label, alt) =>
+    src
+      ? `<a class="proof" href="${esc(src)}" target="_blank" rel="noopener" title="Open full size">
+           <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"><span class="proof-label">${label}</span>
+         </a>`
+      : `<div class="proof proof--empty">${label === 'Photo' ? icons.image : icons.cv}<span>${label} coming soon</span></div>`;
+
   function renderHackathons(events) {
-    const sorted = [...events].sort((a, b) => b.date.localeCompare(a.date));
+    const sorted = [...events].sort((a, b) => String(b.date).localeCompare(String(a.date)));
     $('timeline').innerHTML = sorted
-      .map(
-        (ev) => `
+      .map((ev) => {
+        const meta = [
+          ev.role ? esc(ev.role) : '',
+          // skip the date when the event name already says it (e.g. "ICON Hackathon 2026")
+          ev.date && !String(ev.name).includes(formatDate(ev.date))
+            ? `<time datetime="${esc(ev.date)}">${esc(formatDate(ev.date))}</time>`
+            : ''
+        ].filter(Boolean).join(' &middot; ');
+        const champion = /champion|1st place|winner/i.test(ev.result || '');
+        return `
         <li class="timeline-item reveal">
-          <span class="timeline-dot" aria-hidden="true"></span>
+          <span class="timeline-dot${champion ? ' timeline-dot--gold' : ''}" aria-hidden="true"></span>
           <div class="panel timeline-card">
-            <div class="timeline-top">
-              <div>
-                <h3 class="panel-title">${esc(ev.name)}</h3>
-                <p class="timeline-role">${esc(ev.role)} &middot; <time datetime="${esc(ev.date)}">${esc(formatMonth(ev.date))}</time></p>
+            <div class="timeline-main">
+              <div class="timeline-top">
+                <div>
+                  <h3 class="panel-title">${esc(ev.name)}</h3>
+                  ${meta ? `<p class="timeline-role">${meta}</p>` : ''}
+                </div>
+                ${ev.result ? `<span class="result${champion ? ' result--gold' : ''}">${icons.trophy}${esc(ev.result)}</span>` : ''}
               </div>
-              <span class="result">${icons.trophy}${esc(ev.result)}</span>
+              ${ev.note ? `<p class="timeline-note">${esc(ev.note)}</p>` : ''}
             </div>
-            <p class="timeline-note">${esc(ev.note)}</p>
+            <div class="proofs">
+              ${proofSlot(ev.photo, 'Photo', `${ev.name} photo`)}
+              ${proofSlot(ev.certificate, 'Certificate', `${ev.name} certificate`)}
+            </div>
           </div>
-        </li>`
-      )
+        </li>`;
+      })
       .join('');
   }
 

@@ -11,7 +11,7 @@
  *                        If left out, the first image with a "src" is used.
  * - projects[].role/tech: optional; empty values are hidden on the page.
  * - projects[].links:    "demo" and "repo" URLs; leave one "" to show a disabled "Coming soon" button.
- * - hackathons[].date:   "YYYY-MM"; entries are shown newest first.
+ * - hackathons[]:        date "YYYY" or "YYYY-MM" (newest first); photo/certificate paths are optional.
  * - links[].icon:        one of "cv", "linkedin", "github", "email".
  */
 window.PORTFOLIO = {
@@ -108,34 +108,26 @@ window.PORTFOLIO = {
     }
   ],
 
+  // date: "YYYY" or "YYYY-MM". photo / certificate: image paths (e.g. "assets/Hackathons/icon-2026.jpg");
+  // leave them "" to show a "coming soon" placeholder. role and note are optional.
   hackathons: [
     {
-      name: "City Civic Hackathon",
-      date: "2025-03",
-      role: "Team Lead",
-      result: "1st Place",
-      note: "Placeholder: built a tool for reporting broken streetlights in 36 hours."
+      name: "ICON Hackathon 2026",
+      date: "2026",
+      result: "Champion",
+      role: "",
+      note: "",
+      photo: "",
+      certificate: ""
     },
     {
-      name: "Green Tech Challenge",
-      date: "2024-10",
-      role: "Project Manager & Frontend",
-      result: "Finalist",
-      note: "Placeholder: a dashboard that tracks a campus's energy use."
-    },
-    {
-      name: "Campus Code Jam",
-      date: "2024-02",
-      role: "Full Stack Dev",
-      result: "Best UI Award",
-      note: "Placeholder: a study-group matcher built over one weekend."
-    },
-    {
-      name: "Open Data Hack Day",
-      date: "2023-08",
-      role: "Backend Dev",
-      result: "Participant",
-      note: "Placeholder: visualized public transport delays from open data."
+      name: "InfotechnOlympics 2024",
+      date: "2024",
+      result: "1st Runner Up",
+      role: "",
+      note: "",
+      photo: "",
+      certificate: ""
     }
   ],
 
@@ -154,9 +146,9 @@ window.PORTFOLIO = {
   linksIntro: "Grab my CV or say hi. I'd love to hear from you.",
   links: [
     { label: "Download CV", href: "assets/cv.pdf", icon: "cv", download: true },
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/your-profile", icon: "linkedin" },
-    { label: "GitHub", href: "https://github.com/your-username", icon: "github" },
-    { label: "Email me", href: "mailto:christian.narido@example.com", icon: "email" }
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/christian-paul-narido-b536723b0", icon: "linkedin" },
+    { label: "GitHub", href: "https://github.com/CPCNarido", icon: "github" },
+    { label: "Email me", href: "mailto:Cnarido78@gmail.com", icon: "email" }
   ],
 
   signoff: "Thanks for visiting."

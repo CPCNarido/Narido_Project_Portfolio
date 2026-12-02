@@ -40,8 +40,22 @@
           <h2 class="section-title">Projects</h2>
           <p class="section-sub">Systems I've planned, built, and shipped, from database to interface.</p>
         </header>
-        <div id="featured"></div>
-        <div class="project-grid" id="project-grid"></div>
+        <div class="showcase reveal">
+          <div class="showcase-bar">
+            <p class="showcase-count" id="showcase-count" aria-live="polite"></p>
+          </div>
+          <div class="stage" id="stage" tabindex="0"
+               aria-roledescription="carousel" aria-label="Projects. Use the left and right arrow keys to browse."></div>
+          <div class="showcase-nav">
+            <button type="button" class="icon-btn" data-step="-1" aria-label="Previous project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </button>
+            <div class="dots" id="dots"></div>
+            <button type="button" class="icon-btn" data-step="1" aria-label="Next project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
     </section>
 
