@@ -1,0 +1,2 @@
+# symlink used only so the dev server can serve the site under /app/
+app/app
