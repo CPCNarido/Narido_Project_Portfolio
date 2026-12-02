@@ -212,15 +212,30 @@
   const closeBtn = modal.querySelector('.modal-close');
   let lastTrigger = null;
 
+  const galleryOf = (images) => (images || [])
+    .map((img) => {
+      const inner = img.src
+        ? `<a href="${esc(img.src)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(img.src)}" alt="${esc(img.caption)}" loading="lazy"></a>`
+        : `<span class="media-empty">${icons.image}</span>`;
+      return `<figure class="shot">${inner}<figcaption>${esc(img.caption)}</figcaption></figure>`;
+    })
+    .join('');
+
+  // Application / Website style tabs; each panel has its own description and screenshots
+  const tabsOf = (tabs) => `
+    <div class="tabs" role="tablist" aria-label="Project parts">
+      ${tabs.map((t, k) => `
+        <button type="button" class="tab" role="tab" id="ptab-${k}" aria-controls="ppanel-${k}"
+                aria-selected="${k === 0}" tabindex="${k === 0 ? 0 : -1}">${esc(t.label)}</button>`).join('')}
+    </div>
+    ${tabs.map((t, k) => `
+      <div class="tab-panel" role="tabpanel" id="ppanel-${k}" aria-labelledby="ptab-${k}"${k === 0 ? '' : ' hidden'}>
+        ${t.description ? `<p class="tab-desc">${esc(t.description)}</p>` : ''}
+        <div class="gallery">${galleryOf(t.images)}</div>
+      </div>`).join('')}`;
+
   function renderDetails(p) {
-    const gallery = (p.images || [])
-      .map((img) => {
-        const inner = img.src
-          ? `<a href="${esc(img.src)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(img.src)}" alt="${esc(img.caption)}" loading="lazy"></a>`
-          : `<span class="media-empty">${icons.image}</span>`;
-        return `<figure class="shot">${inner}<figcaption>${esc(img.caption)}</figcaption></figure>`;
-      })
-      .join('');
+    const gallery = galleryOf(p.images);
 
     // A blank link shows a disabled "coming soon" button instead of disappearing.
     const projectLink = (href, icon, label, primary) =>
@@ -240,7 +255,9 @@
         ${projectLink(pl.demo, icons.demo, 'Live demo', true)}
         ${projectLink(pl.repo, icons.github, 'Source code', false)}
       </div>
-      ${gallery ? `<h3 class="label">Screenshots</h3><div class="gallery">${gallery}</div>` : ''}`;
+      ${p.tabs && p.tabs.length
+        ? `<h3 class="label">Screenshots</h3>${tabsOf(p.tabs)}`
+        : gallery ? `<h3 class="label">Screenshots</h3><div class="gallery">${gallery}</div>` : ''}`;
   }
 
   function openProject(index, trigger) {
@@ -261,8 +278,28 @@
     if (lastTrigger) lastTrigger.focus({ preventScroll: true });
   }
 
+  function selectTab(tab) {
+    const list = tab.closest('[role="tablist"]');
+    list.querySelectorAll('[role="tab"]').forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute('aria-controls')).hidden = !on;
+    });
+  }
+
   modal.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close]')) closeProject();
+    if (e.target.closest('[data-close]')) { closeProject(); return; }
+    const tab = e.target.closest('[role="tab"]');
+    if (tab) selectTab(tab);
+  });
+  modal.addEventListener('keydown', (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (!tab || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const tabs = [...tab.parentElement.querySelectorAll('[role="tab"]')];
+    const next = tabs[(tabs.indexOf(tab) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+    selectTab(next);
+    next.focus();
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeProject();

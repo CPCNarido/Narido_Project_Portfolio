@@ -5,6 +5,8 @@
  * - profile.photo:       your photo; leave "" to show a placeholder.
  * - certificates[]:      add one entry per certificate (put the image in assets/Certificates/).
  * - projects[].images:   screenshot paths; leave "src" empty to show a placeholder.
+ * - projects[].tabs:     optional; splits the details into tabs (e.g. Application / Website),
+ *                        each with its own label, description and images.
  * - projects[].highlight: optional short label; shows the project as a large featured case study
  *                        with this badge (highlightDetail is the longer line shown in the project details).
  * - projects[].thumb:    optional screenshot shown on the project card.
@@ -32,24 +34,61 @@ window.PORTFOLIO = {
       year: "2026",
       role: "",
       tech: ["Next.js", "React Native (Expo)", "NestJS", "Prisma", "PostgreSQL", "Socket.IO", "TypeScript"],
-      thumb: "assets/eaglepoint/eaglepoint_02_admin_dashboard.jpg",
+      thumb: "assets/eaglepoint/App/eaglepoint_02_admin_dashboard.jpg",
       highlight: "Implemented at PAGC",
       highlightDetail: "Implemented and in use at the Philippine Army Golf Course (PAGC)",
       description: [
         "EaglePoint digitizes the daily operations of the Philippine Army Golf Course: reservations, player dispatching, and live bay monitoring.",
         "Each staff role gets its own module. Cashiers register civilian players for timed sessions, dispatchers assign players to open bays, ball handlers confirm ball pickup to start the session timer, and admins see every bay, staff member, and ball bucket in real time. Military members skip the cashier and go straight to the dispatcher queue."
       ],
-      images: [
-        { src: "assets/eaglepoint/eaglepoint_01_login.jpg", caption: "login" },
-        { src: "assets/eaglepoint/eaglepoint_02_admin_dashboard.jpg", caption: "admin dashboard" },
-        { src: "assets/eaglepoint/eaglepoint_03_dispatcher_dashboard.jpg", caption: "dispatcher dashboard" },
-        { src: "assets/eaglepoint/eaglepoint_04_cashier_transactions.jpg", caption: "cashier transactions" },
-        { src: "assets/eaglepoint/eaglepoint_05_ballhandler_tracker.jpg", caption: "ball handler tracker" }
+      // tabs: each one has its own short description and screenshots in the project details
+      tabs: [
+        {
+          label: "Application",
+          description: "The staff system that runs the range day to day, with a separate module for each role: admin, dispatcher, cashier, and ball handler.",
+          images: [
+            { src: "assets/eaglepoint/App/eaglepoint_01_login.jpg", caption: "Staff login" },
+            { src: "assets/eaglepoint/App/eaglepoint_02_admin_dashboard.jpg", caption: "Admin dashboard" },
+            { src: "assets/eaglepoint/App/eaglepoint_03_dispatcher_dashboard.jpg", caption: "Dispatcher dashboard" },
+            { src: "assets/eaglepoint/App/eaglepoint_04_cashier_transactions.jpg", caption: "Cashier transactions" },
+            { src: "assets/eaglepoint/App/eaglepoint_05_ballhandler_tracker.jpg", caption: "Ball handler tracker" }
+          ]
+        },
+        {
+          label: "Website",
+          description: "The public website for the Philippine Army Golf Club, with its services, an About page, contact details, and a portal login for staff.",
+          images: [
+            { src: "assets/eaglepoint/Website/EaglePoint-Website-Homepage.png", caption: "Homepage" },
+            { src: "assets/eaglepoint/Website/EaglePoint-Website-About Us.png", caption: "About Us" },
+            { src: "assets/eaglepoint/Website/EaglePoint-Website-Services.png", caption: "Services" },
+            { src: "assets/eaglepoint/Website/EaglePoint-Website-Contacts.png", caption: "Contact" }
+          ]
+        }
       ],
       links: {
         demo: "https://eaglepoint-website-thesis.onrender.com/",
         repo: "https://github.com/CPCNarido/EaglePoint.git"
       }
+    },
+    {
+      title: "Monk's Dream Jazz Bar",
+      summary: "A staff operations and POS system for a jazz bar and cafe.",
+      year: "",
+      role: "",
+      tech: [],
+      thumb: "assets/Monks Jazz Club/md_admin.webp",
+      description: [
+        "Monk's Dream runs front-of-house and bar operations for a jazz bar and cafe. Staff clock in with a PIN, waiters track every table from seating to served, and the bar station works orders on a New, Preparing, and Ready board.",
+        "Managers get a live dashboard with sales, best sellers, station ticket times, and alerts for voids, low stock, and missed clock-outs. Built-in team chat keeps the floor, bar, and cafe in sync."
+      ],
+      images: [
+        { src: "assets/Monks Jazz Club/md_login.webp", caption: "Staff login & attendance" },
+        { src: "assets/Monks Jazz Club/md_admin.webp", caption: "Admin dashboard" },
+        { src: "assets/Monks Jazz Club/md_floor.webp", caption: "Table overview" },
+        { src: "assets/Monks Jazz Club/md_bar.webp", caption: "Bar station orders" },
+        { src: "assets/Monks Jazz Club/md_chat.webp", caption: "Team chat" }
+      ],
+      links: { demo: "", repo: "" }
     },
     {
       title: "BrainBurst",
