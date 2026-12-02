@@ -6,7 +6,8 @@
  * - certificates[]:      add one entry per certificate (put the image in assets/Certificates/).
  * - projects[].images:   screenshot paths; leave "src" empty to show a placeholder.
  * - projects[].tabs:     optional; splits the details into tabs (e.g. Application / Website),
- *                        each with its own label, description and images.
+ *                        each with its own label, status, links, description and images (all optional).
+ *                        Leave a link out entirely to hide its button; set it to "" to show "Coming soon".
  * - projects[].highlight: optional short label; shows the project as a large featured case study
  *                        with this badge (highlightDetail is the longer line shown in the project details).
  * - projects[].thumb:    optional screenshot shown on the project card.
@@ -36,7 +37,7 @@ window.PORTFOLIO = {
       tech: ["Next.js", "React Native (Expo)", "NestJS", "Prisma", "PostgreSQL", "Socket.IO", "TypeScript"],
       thumb: "assets/eaglepoint/App/eaglepoint_02_admin_dashboard.jpg",
       highlight: "Implemented at PAGC",
-      highlightDetail: "Implemented and in use at the Philippine Army Golf Course (PAGC)",
+      highlightDetail: "The application is implemented and in use at the Philippine Army Golf Course (PAGC). The website is deployed but not yet implemented.",
       description: [
         "EaglePoint digitizes the daily operations of the Philippine Army Golf Course: reservations, player dispatching, and live bay monitoring.",
         "Each staff role gets its own module. Cashiers register civilian players for timed sessions, dispatchers assign players to open bays, ball handlers confirm ball pickup to start the session timer, and admins see every bay, staff member, and ball bucket in real time. Military members skip the cashier and go straight to the dispatcher queue."
@@ -45,6 +46,8 @@ window.PORTFOLIO = {
       tabs: [
         {
           label: "Application",
+          status: "Implemented at PAGC",
+          links: { repo: "https://github.com/CPCNarido/EaglePoint.git" },
           description: "The staff system that runs the range day to day, with a separate module for each role: admin, dispatcher, cashier, and ball handler.",
           images: [
             { src: "assets/eaglepoint/App/eaglepoint_01_login.jpg", caption: "Staff login" },
@@ -56,7 +59,13 @@ window.PORTFOLIO = {
         },
         {
           label: "Website",
-          description: "The public website for the Philippine Army Golf Club, with its services, an About page, contact details, and a portal login for staff.",
+          status: "Deployed · not yet implemented",
+          links: {
+            demo: "https://eaglepoint-website-thesis.onrender.com/",
+            demoLabel: "Live website",
+            repo: "https://github.com/CPCNarido/EaglePoint.git"
+          },
+          description: "The public website for the Philippine Army Golf Club, with its services, an About page, contact details, and a portal login for staff. It is deployed online but not yet implemented at the PAGC.",
           images: [
             { src: "assets/eaglepoint/Website/EaglePoint-Website-Homepage.png", caption: "Homepage" },
             { src: "assets/eaglepoint/Website/EaglePoint-Website-About Us.png", caption: "About Us" },
@@ -65,10 +74,8 @@ window.PORTFOLIO = {
           ]
         }
       ],
-      links: {
-        demo: "https://eaglepoint-website-thesis.onrender.com/",
-        repo: "https://github.com/CPCNarido/EaglePoint.git"
-      }
+      // links live in each tab below (the application has no public demo)
+      links: {}
     },
     {
       title: "Monk's Dream Jazz Bar",

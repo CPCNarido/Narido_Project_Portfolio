@@ -22,6 +22,7 @@
     shield: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
     image: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'),
     person: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
     trophy: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'),
     // one icon per skill group (falls back to "code")
     'Project Management': svg('<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>'),
@@ -112,7 +113,7 @@
         <article class="slide${p.highlight ? ' slide--featured' : ''}" data-slide="${k}" data-project="${i}"
                  aria-roledescription="slide" aria-label="${k + 1} of ${order.length}: ${esc(p.title)}">
           <div class="slide-face">
-          ${browserFrame(thumbOf(p), hostOf(pl.demo))}
+          ${browserFrame(thumbOf(p), p.tabs ? '' : hostOf(pl.demo))}
           <div class="slide-body">
             <div class="slide-top">
               ${p.highlight ? `<p class="badge">${icons.shield}${esc(p.highlight)}</p>` : ''}
@@ -221,7 +222,21 @@
     })
     .join('');
 
-  // Application / Website style tabs; each panel has its own description and screenshots
+  // A blank link shows a disabled "coming soon" button; a missing one shows nothing.
+  const projectLink = (href, icon, label, primary) =>
+    href
+      ? `<a class="btn${primary ? ' btn--primary' : ' btn--ghost'}" href="${esc(href)}"${linkAttrs(href)}>${icon} ${label}</a>`
+      : `<span class="btn btn--disabled" aria-disabled="true">${icon} ${label} <small>Coming soon</small></span>`;
+  const actionsOf = (l) => {
+    if (!l) return '';
+    const btns = [
+      'demo' in l ? projectLink(l.demo, icons.demo, esc(l.demoLabel || 'Live demo'), true) : '',
+      'repo' in l ? projectLink(l.repo, icons.github, 'Source code', !('demo' in l)) : ''
+    ].join('');
+    return btns.trim() ? `<div class="modal-actions">${btns}</div>` : '';
+  };
+
+  // Application / Website style tabs; each panel has its own status, links, description and screenshots
   const tabsOf = (tabs) => `
     <div class="tabs" role="tablist" aria-label="Project parts">
       ${tabs.map((t, k) => `
@@ -230,19 +245,15 @@
     </div>
     ${tabs.map((t, k) => `
       <div class="tab-panel" role="tabpanel" id="ppanel-${k}" aria-labelledby="ptab-${k}"${k === 0 ? '' : ' hidden'}>
+        ${t.status ? `<p class="tab-status${/not yet/i.test(t.status) ? ' tab-status--pending' : ''}">${/not yet/i.test(t.status) ? icons.clock : icons.shield}${esc(t.status)}</p>` : ''}
         ${t.description ? `<p class="tab-desc">${esc(t.description)}</p>` : ''}
+        ${t.links ? actionsOf(t.links).replace('modal-actions', 'modal-actions modal-actions--tab') : ''}
         <div class="gallery">${galleryOf(t.images)}</div>
       </div>`).join('')}`;
 
   function renderDetails(p) {
     const gallery = galleryOf(p.images);
 
-    // A blank link shows a disabled "coming soon" button instead of disappearing.
-    const projectLink = (href, icon, label, primary) =>
-      href
-        ? `<a class="btn${primary ? ' btn--primary' : ' btn--ghost'}" href="${esc(href)}"${linkAttrs(href)}>${icon} ${label}</a>`
-        : `<span class="btn btn--disabled" aria-disabled="true">${icon} ${label} <small>Coming soon</small></span>`;
-    const pl = p.links || {};
     const meta = [p.year, p.role].filter(Boolean).map(esc).join(' &middot; ');
 
     return `
@@ -251,10 +262,7 @@
       ${p.highlight ? `<p class="notice">${icons.shield}<span>${esc(p.highlightDetail || p.highlight)}</span></p>` : ''}
       <div class="modal-text">${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
       ${p.tech && p.tech.length ? `<h3 class="label">Tech stack</h3><ul class="tags">${tagList(p.tech)}</ul>` : ''}
-      <div class="modal-actions">
-        ${projectLink(pl.demo, icons.demo, 'Live demo', true)}
-        ${projectLink(pl.repo, icons.github, 'Source code', false)}
-      </div>
+      ${p.tabs && p.tabs.length ? '' : actionsOf({ demo: '', repo: '', ...(p.links || {}) })}
       ${p.tabs && p.tabs.length
         ? `<h3 class="label">Screenshots</h3>${tabsOf(p.tabs)}`
         : gallery ? `<h3 class="label">Screenshots</h3><div class="gallery">${gallery}</div>` : ''}`;

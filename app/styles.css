@@ -603,6 +603,24 @@ svg {
 }
 .tab:hover { color: var(--text); }
 .tab[aria-selected="true"] { color: #0b0e17; background: #fff; }
+.tab-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding: 5px 12px 5px 9px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #c7d2fe;
+  background: rgba(129, 140, 248, 0.12);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 999px;
+}
+.tab-status svg { width: 15px; height: 15px; color: var(--cyan); }
+.tab-status--pending { color: #fde68a; background: rgba(250, 204, 21, 0.08); border-color: rgba(250, 204, 21, 0.3); }
+.tab-status--pending svg { color: #facc15; }
+.modal-actions--tab { margin: 0 0 24px; }
+.modal-body .tags + .label { margin-top: 36px; }
 .tab-desc { margin-bottom: 20px; color: var(--text-2); }
 .tab-panel[hidden] { display: none; }
 
