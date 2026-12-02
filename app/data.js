@@ -3,7 +3,9 @@
  * Everything except the name and role is placeholder text.
  *
  * - profile.photo:       set to e.g. "assets/photo.jpg" to replace the doodle placeholder.
- * - projects[].images:   set "src" to e.g. "assets/tasktrail-1.png" to replace a placeholder.
+ * - projects[].images:   screenshot paths; leave "src" empty to show a placeholder.
+ * - projects[].role/tech: optional; empty values are hidden on the page.
+ * - projects[].links:    "demo" and "repo" URLs; leave one "" to show a "coming soon" placeholder button.
  * - hackathons[].date:   "YYYY-MM"; entries are shown newest first.
  * - links[].icon:        one of "cv", "linkedin", "github", "email".
  */
@@ -22,84 +24,62 @@ window.PORTFOLIO = {
 
   projects: [
     {
-      title: "TaskTrail",
-      summary: "A sprint planning board for small remote teams.",
+      title: "EaglePoint",
+      summary: "A golf course management system for the Philippine Army Golf Course.",
+      year: "2026",
+      role: "",
+      tech: ["Next.js", "React Native (Expo)", "NestJS", "Prisma", "PostgreSQL", "Socket.IO", "TypeScript"],
+      description: [
+        "EaglePoint digitizes the daily operations of the Philippine Army Golf Course: reservations, player dispatching, and live bay monitoring.",
+        "Each staff role gets its own module. Cashiers register civilian players for timed sessions, dispatchers assign players to open bays, ball handlers confirm ball pickup to start the session timer, and admins see every bay, staff member, and ball bucket in real time. Military members skip the cashier and go straight to the dispatcher queue."
+      ],
+      images: [
+        { src: "assets/eaglepoint/eaglepoint_01_login.jpg", caption: "login" },
+        { src: "assets/eaglepoint/eaglepoint_02_admin_dashboard.jpg", caption: "admin dashboard" },
+        { src: "assets/eaglepoint/eaglepoint_03_dispatcher_dashboard.jpg", caption: "dispatcher dashboard" },
+        { src: "assets/eaglepoint/eaglepoint_04_cashier_transactions.jpg", caption: "cashier transactions" },
+        { src: "assets/eaglepoint/eaglepoint_05_ballhandler_tracker.jpg", caption: "ball handler tracker" }
+      ],
+      links: {
+        demo: "https://eaglepoint-website-thesis.onrender.com/",
+        repo: "https://github.com/CPCNarido/EaglePoint.git"
+      }
+    },
+    {
+      title: "BrainBurst",
+      summary: "A quiz and flashcard maker with an AI quiz generator.",
+      year: "2024",
+      role: "",
+      tech: ["ASP.NET Core MVC", "C#", "Entity Framework Core", "MySQL"],
+      description: [
+        "BrainBurst lets students build quizzes and flashcard decks, generate quizzes with AI, study in flashcard mode, and take quizzes from their dashboard."
+      ],
+      images: [
+        { src: "assets/brainburst/01_homepage.jpg", caption: "homepage" },
+        { src: "assets/brainburst/02_student_dashboard.jpg", caption: "student dashboard" },
+        { src: "assets/brainburst/03_ai_quiz_generator.jpg", caption: "AI quiz generator" },
+        { src: "assets/brainburst/04_flashcard_study_mode.jpg", caption: "flashcard study mode" },
+        { src: "assets/brainburst/05_take_quiz.jpg", caption: "taking a quiz" }
+      ],
+      links: { demo: "", repo: "https://github.com/CPCNarido/BrainBurstv" }
+    },
+    {
+      title: "TicTapHold",
+      summary: "A fast pixel-art arcade game about tapping left or right.",
       year: "2025",
-      role: "Project Lead & Full Stack Dev",
-      tech: ["React", "Node.js", "PostgreSQL"],
+      role: "",
+      tech: ["Unity 6", "C#"],
       description: [
-        "Placeholder: TaskTrail helps teams of 3 to 10 people plan two-week sprints, estimate stories, and see blockers at a glance.",
-        "Describe the problem, your role, the decisions you made, and the result (for example, \"cut planning meetings from 2 hours to 40 minutes\")."
+        "TicTapHold sends arrow tiles toward the left and right sides of the screen. Tap the matching side to score and keep your combo going.",
+        "It has Easy and Average difficulty modes, audio settings, and an after-game results screen."
       ],
       images: [
-        { src: "", caption: "sprint board view" },
-        { src: "", caption: "burndown chart" }
+        { src: "assets/TicTapHold/START.png", caption: "start screen" },
+        { src: "assets/TicTapHold/Gameplay(Easy and Average).png", caption: "gameplay (easy & average)" },
+        { src: "assets/TicTapHold/Settings AUDIO.png", caption: "audio settings" },
+        { src: "assets/TicTapHold/AFTER GAME SCREEN.png", caption: "after-game screen" }
       ],
-      links: { demo: "https://example.com/tasktrail", repo: "https://github.com/your-username/tasktrail" }
-    },
-    {
-      title: "Budgetly",
-      summary: "A shared expense tracker for roommates and trips.",
-      year: "2024",
-      role: "Full Stack Dev",
-      tech: ["Vue", "Firebase", "Chart.js"],
-      description: [
-        "Placeholder: Budgetly splits bills between groups, tracks who owes whom, and sends gentle reminders.",
-        "Add what you learned, a tricky bug you solved, or how many people used it."
-      ],
-      images: [
-        { src: "", caption: "group balances" },
-        { src: "", caption: "monthly report" }
-      ],
-      links: { demo: "https://example.com/budgetly", repo: "https://github.com/your-username/budgetly" }
-    },
-    {
-      title: "CampusConnect",
-      summary: "An events hub for student organizations.",
-      year: "2024",
-      role: "Project Manager",
-      tech: ["Next.js", "Prisma", "Tailwind CSS"],
-      description: [
-        "Placeholder: CampusConnect lets student orgs post events, manage RSVPs, and check attendees in with a QR code.",
-        "Mention the team size, how you ran the project, and the outcome."
-      ],
-      images: [
-        { src: "", caption: "event feed" },
-        { src: "", caption: "QR check-in" }
-      ],
-      links: { demo: "https://example.com/campusconnect", repo: "https://github.com/your-username/campusconnect" }
-    },
-    {
-      title: "ShipLog",
-      summary: "Turns merged pull requests into readable release notes.",
-      year: "2023",
-      role: "Solo Developer",
-      tech: ["Python", "FastAPI", "GitHub API"],
-      description: [
-        "Placeholder: ShipLog reads merged pull requests, groups them by label, and drafts release notes that non-developers can follow.",
-        "Explain why you built it and who uses it."
-      ],
-      images: [
-        { src: "", caption: "generated notes" },
-        { src: "", caption: "settings page" }
-      ],
-      links: { demo: "https://example.com/shiplog", repo: "https://github.com/your-username/shiplog" }
-    },
-    {
-      title: "Pantry Pal",
-      summary: "Suggests recipes from what's already in your fridge.",
-      year: "2023",
-      role: "Team Lead & Backend Dev",
-      tech: ["React Native", "Express", "MongoDB"],
-      description: [
-        "Placeholder: Pantry Pal lets you scan or type your ingredients and suggests recipes that use them up before they expire.",
-        "Add your favorite feature and a screenshot or two."
-      ],
-      images: [
-        { src: "", caption: "ingredient scanner" },
-        { src: "", caption: "recipe matches" }
-      ],
-      links: { demo: "https://example.com/pantrypal", repo: "https://github.com/your-username/pantry-pal" }
+      links: { demo: "", repo: "https://github.com/CPCNarido/TicTapHoldV1" }
     }
   ],
 

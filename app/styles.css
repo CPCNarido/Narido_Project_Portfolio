@@ -192,6 +192,22 @@ a { color: var(--blue-pen); }
 .sketch-btn:active { transform: translate(2px, 2px); box-shadow: 1px 2px 0 var(--ink); }
 .sketch-btn:focus-visible { outline: 2px dashed var(--blue-pen); outline-offset: 4px; }
 .sketch-btn--primary { background: var(--highlight); }
+/* placeholder for a project link that hasn't been filled in yet */
+.sketch-btn--placeholder,
+.sketch-btn--placeholder:hover,
+.sketch-btn--placeholder:active {
+  color: var(--ink-soft);
+  cursor: default;
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+  transform: none;
+}
+.sketch-btn--placeholder small {
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 400;
+}
 .sketch-btn svg {
   width: 24px;
   height: 24px;
@@ -422,8 +438,8 @@ a { color: var(--blue-pen); }
   width: 46px;
   height: 46px;
   padding: 0 0 4px;
-  font-family: var(--hand);
-  font-size: 2rem;
+  font-family: var(--body);
+  font-size: 2.2rem;
   font-weight: 700;
   line-height: 1;
   color: var(--ink);
@@ -475,6 +491,10 @@ a { color: var(--blue-pen); }
   background: repeating-linear-gradient(45deg, #f1ede2 0 10px, #e9e4d6 10px 20px);
 }
 .snapshot-img img { width: 100%; height: 100%; object-fit: cover; }
+/* real screenshots keep their own shape so nothing gets cropped */
+.snapshot-img.has-img { display: block; aspect-ratio: auto; background: #fff; }
+.snapshot-img.has-img a { display: block; cursor: zoom-in; }
+.snapshot-img.has-img img { display: block; height: auto; }
 .doodle-picture {
   width: 60px;
   fill: none;

@@ -87,7 +87,7 @@
           <span class="pin" aria-hidden="true"></span>
           <span class="note-title">${esc(p.title)}</span>
           <span class="note-summary">${esc(p.summary)}</span>
-          <span class="tags">${tagList(p.tech)}</span>
+          ${p.tech && p.tech.length ? `<span class="tags">${tagList(p.tech)}</span>` : ''}
           <span class="note-more">tear out page &rarr;</span>
         </button>`
       )
@@ -109,33 +109,40 @@
     const snapshots = p.images
       .map((img, k) => {
         const inner = img.src
-          ? `<img src="${esc(img.src)}" alt="${esc(img.caption)}">`
+          ? `<a href="${esc(img.src)}" target="_blank" rel="noopener" title="Open full size"><img src="${esc(img.src)}" alt="${esc(img.caption)}" loading="lazy"></a>`
           : `${doodles.picture}<span>screenshot placeholder</span>`;
         return `
           <figure class="snapshot" style="--tilt:${k % 2 ? 1.8 : -1.6}deg">
             <span class="tape tape-left" aria-hidden="true"></span>
             <span class="tape tape-right" aria-hidden="true"></span>
-            <div class="snapshot-img">${inner}</div>
+            <div class="snapshot-img${img.src ? ' has-img' : ''}">${inner}</div>
             <figcaption>${esc(img.caption)}</figcaption>
           </figure>`;
       })
       .join('');
 
-    const links = [];
-    if (p.links && p.links.demo) {
-      links.push(`<a class="sketch-btn sketch-btn--primary" href="${esc(p.links.demo)}"${linkAttrs(p.links.demo)}>${icons.demo}<span>Live demo</span></a>`);
-    }
-    if (p.links && p.links.repo) {
-      links.push(`<a class="sketch-btn" href="${esc(p.links.repo)}"${linkAttrs(p.links.repo)}>${icons.github}<span>Source code</span></a>`);
-    }
+    // A blank link shows a "coming soon" placeholder button instead of disappearing.
+    const projectLink = (href, icon, label, extraClass) =>
+      href
+        ? `<a class="sketch-btn${extraClass}" href="${esc(href)}"${linkAttrs(href)}>${icon}<span>${label}</span></a>`
+        : `<span class="sketch-btn sketch-btn--placeholder" aria-disabled="true" title="Link coming soon">${icon}<span>${label}</span><small>coming soon</small></span>`;
+    const pl = p.links || {};
+    const links = [
+      projectLink(pl.demo, icons.demo, 'Live demo', ' sketch-btn--primary'),
+      projectLink(pl.repo, icons.github, 'Source code', '')
+    ];
+
+    const meta = [p.year, p.role].filter(Boolean).map(esc).join(' &middot; ');
+    const tech = p.tech && p.tech.length
+      ? `<h3 class="subheading">Built with</h3><div class="tags tags--page">${tagList(p.tech)}</div>`
+      : '';
 
     return `
-      <p class="page-meta">${esc(p.year)} &middot; ${esc(p.role)}</p>
+      ${meta ? `<p class="page-meta">${meta}</p>` : ''}
       <h2 class="heading page-title" id="page-title">${esc(p.title)}</h2>
       ${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}
       <div class="snapshots">${snapshots}</div>
-      <h3 class="subheading">Built with</h3>
-      <div class="tags tags--page">${tagList(p.tech)}</div>
+      ${tech}
       ${links.length ? `<div class="page-links">${links.join('')}</div>` : ''}`;
   }
 
