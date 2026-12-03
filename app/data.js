@@ -191,7 +191,7 @@ window.PORTFOLIO = {
 
   linksIntro: "Grab my CV or say hi. I'd love to hear from you.",
   links: [
-    { label: "Download CV", href: "assets/cv.pdf", icon: "cv", download: true },
+    { label: "Download CV", href: "assets/cv1.pdf", icon: "cv", download: true },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/christian-paul-narido-b536723b0", icon: "linkedin" },
     { label: "GitHub", href: "https://github.com/CPCNarido", icon: "github" },
     { label: "Email me", href: "mailto:Cnarido78@gmail.com", icon: "email" }
