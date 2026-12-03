@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07090f">
+  <title>Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#intro"><span class="brand-mark" id="brand-mark"></span><span id="brand-name"></span></a>
+      <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16"/><path class="i-close" d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <nav class="nav" id="site-nav" aria-label="Sections">
+        <a class="nav-link" href="#projects">Projects</a>
+        <a class="nav-link" href="#skills">Skills</a>
+        <a class="nav-link" href="#hackathons">Hackathons</a>
+        <a class="nav-link" href="#certificates">Certificates</a>
+        <a class="nav-link nav-link--cta" href="#links">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="intro" class="hero">
+      <div class="glow glow--a" aria-hidden="true"></div>
+      <div class="glow glow--b" aria-hidden="true"></div>
+      <div class="container" id="hero"></div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Selected work</p>
+          <h2 class="section-title">Projects</h2>
+          <p class="section-sub">Systems I've planned, built, and shipped, from database to interface.</p>
+        </header>
+        <div class="showcase reveal">
+          <div class="showcase-bar">
+            <p class="showcase-count" id="showcase-count" aria-live="polite"></p>
+          </div>
+          <div class="stage" id="stage" tabindex="0"
+               aria-roledescription="carousel" aria-label="Projects. Use the left and right arrow keys to browse."></div>
+          <div class="showcase-nav">
+            <button type="button" class="icon-btn" data-step="-1" aria-label="Previous project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            </button>
+            <div class="dots" id="dots"></div>
+            <button type="button" class="icon-btn" data-step="1" aria-label="Next project">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Capabilities</p>
+          <h2 class="section-title">Skills</h2>
+        </header>
+        <div class="skill-grid" id="skill-grid"></div>
+      </div>
+    </section>
+
+    <section id="hackathons" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Competitions</p>
+          <h2 class="section-title">Contests &amp; Hackathons</h2>
+        </header>
+        <ol class="timeline" id="timeline"></ol>
+      </div>
+    </section>
+
+    <section id="certificates" class="section">
+      <div class="container">
+        <header class="section-head reveal">
+          <p class="kicker">Credentials</p>
+          <h2 class="section-title">Certificates</h2>
+        </header>
+        <div class="cert-grid" id="cert-grid"></div>
+      </div>
+    </section>
+
+    <section id="links" class="section">
+      <div class="container">
+        <div class="contact reveal">
+          <div class="glow glow--c" aria-hidden="true"></div>
+          <p class="kicker">Contact</p>
+          <h2 class="contact-title">Let's work together</h2>
+          <p class="section-sub" id="links-intro"></p>
+          <div class="link-row" id="link-row"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner" id="footer"></div>
+  </footer>
+
+  <!-- Project details -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <article class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button type="button" class="modal-close" data-close aria-label="Close project details">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-body" id="modal-body"></div>
+    </article>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

@@ -59,7 +59,7 @@ window.PORTFOLIO = {
         },
         {
           label: "Website",
-          status: "Deployed · not yet implemented",
+          status: "Deployed, not yet implemented",
           links: {
             demo: "https://eaglepoint-website-thesis.onrender.com/",
             demoLabel: "Live website",
@@ -181,7 +181,7 @@ window.PORTFOLIO = {
   certificates: [
     {
       title: "Information Technology Specialist: Databases",
-      issuer: "Certiport · Pearson",
+      issuer: "Certiport (Pearson VUE)",
       date: "November 16, 2026",
       credentialId: "r6kA-uSrC",
       verify: "https://verify.certiport.com",
