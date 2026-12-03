@@ -177,6 +177,12 @@
     layout();
   }
 
+  // the stage is as tall as the tallest slide, so the nav buttons never jump or overlap
+  function fitStage() {
+    const tallest = Math.max(...showcase.slides.map((s) => s.offsetHeight));
+    $('stage').style.height = `${tallest + 30}px`;
+  }
+
   function step(delta) { showcase.pos += delta; layout(); }
   function goTo(k) { showcase.pos += loopOffset(k, mod(showcase.pos, showcase.n), showcase.n); layout(); }
 
@@ -203,6 +209,7 @@
       if (k === front) d.setAttribute('aria-current', 'true');
       else d.removeAttribute('aria-current');
     });
+    fitStage();
     const title = slides[front].querySelector('.slide-title').textContent;
     $('showcase-count').textContent = `${String(front + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')} · ${title}`;
   }
@@ -328,13 +335,13 @@
   }
 
   // ---------- hackathons ----------
-  // photo / certificate slots show a placeholder until a file path is filled in
+  // photo / certificate thumbnails appear only once a file path is filled in
   const proofSlot = (src, label, alt) =>
     src
       ? `<a class="proof" href="${esc(src)}" target="_blank" rel="noopener" title="Open full size">
            <img src="${esc(src)}" alt="${esc(alt)}" loading="lazy"><span class="proof-label">${label}</span>
          </a>`
-      : `<div class="proof proof--empty">${label === 'Photo' ? icons.image : icons.cv}<span>${label} coming soon</span></div>`;
+      : '';
 
   function renderHackathons(events) {
     const sorted = [...events].sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -362,10 +369,10 @@
               </div>
               ${ev.note ? `<p class="timeline-note">${esc(ev.note)}</p>` : ''}
             </div>
-            <div class="proofs">
+            ${ev.photo || ev.certificate ? `<div class="proofs">
               ${proofSlot(ev.photo, 'Photo', `${ev.name} photo`)}
               ${proofSlot(ev.certificate, 'Certificate', `${ev.name} certificate`)}
-            </div>
+            </div>` : ''}
           </div>
         </li>`;
       })
@@ -453,6 +460,21 @@
     items.forEach((el) => observer.observe(el));
   }
 
+  // ---------- mobile menu ----------
+  function mobileMenu() {
+    const header = document.querySelector('.site-header');
+    const toggle = document.querySelector('.nav-toggle');
+    const setOpen = (open) => {
+      header.classList.toggle('menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    };
+    toggle.addEventListener('click', () => setOpen(!header.classList.contains('menu-open')));
+    document.querySelectorAll('.nav-link').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
+  }
+
   // ---------- header gets a background once the page scrolls ----------
   function headerOnScroll() {
     const header = document.querySelector('.site-header');
@@ -470,4 +492,8 @@
   trackSections();
   revealOnScroll();
   headerOnScroll();
+  mobileMenu();
+  // re-measure the stage once fonts/images settle and when the screen size changes
+  window.addEventListener('load', fitStage);
+  window.addEventListener('resize', fitStage);
 })();
