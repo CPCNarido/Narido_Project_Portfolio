@@ -2,6 +2,7 @@
   'use strict';
 
   const data = window.PORTFOLIO;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------- helpers ----------
   const ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -10,86 +11,72 @@
   const linkAttrs = (href) => (isExternal(href) ? ' target="_blank" rel="noopener"' : '');
   const $ = (id) => document.getElementById(id);
 
-  const svg = (paths) => `<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
+  const svg = (paths) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
   const icons = {
     cv: svg('<path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9 13h8M9 17h6"/>'),
     linkedin: svg('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-7M12 13c0-2 1.5-3 3-3s2 1 2 3v4"/>'),
     github: svg('<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>'),
     email: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
     demo: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
-    arrow: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-    check: svg('<path d="M20 6L9 17l-5-5"/>'),
-    shield: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
     image: svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-9 8"/>'),
-    person: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
-    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-    trophy: svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'),
-    // one icon per skill group (falls back to "code")
-    'Project Management': svg('<path d="M9 5h11M9 12h11M9 19h11"/><path d="M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>'),
-    Frontend: svg('<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/>'),
-    Backend: svg('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'),
-    Tools: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
-    code: svg('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>')
+    person: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>')
   };
 
-  const tagList = (tech) => (tech || []).map((t) => `<li class="tag">${esc(t)}</li>`).join('');
+  const tagList = (tech) => (tech || []).map((t) => `<li>${esc(t)}</li>`).join('');
   // "2026" -> "2026", "2026-03" -> "Mar 2026"
   const formatDate = (d) => {
     const [y, m] = String(d).split('-').map(Number);
     if (!m) return String(y);
     return new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   };
-  const hostOf = (url) => { try { return new URL(url).host; } catch (e) { return ''; } };
   const thumbOf = (p) => p.thumb || ((p.images || []).find((img) => img.src) || {}).src;
-  const initials = (name) => name.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
-  const plural = (n, word) => `${word}${n === 1 ? '' : 's'}`;
+  const pad = (n) => String(n).padStart(2, '0');
 
-  // ---------- header + hero ----------
+  // ---------- hero: full-bleed stills of the work ----------
   function renderHero(p) {
-    $('brand-mark').textContent = initials(p.name);
-    $('brand-name').textContent = p.name;
+    $('brand').textContent = p.name;
+    $('hero-copy').innerHTML = `
+      <h1 class="hero-name">${esc(p.name)}</h1>
+      <p class="hero-role">${esc(p.role)}</p>`;
+    document.title = `${p.name} | ${p.role}`;
+
+    // one frame per project, using its card image
+    const frames = data.projects
+      .map((proj) => ({ src: thumbOf(proj), title: proj.title }))
+      .filter((f) => f.src);
+    $('frames').innerHTML = frames
+      .map((f, i) => `<img class="frame${i === 0 ? ' is-on' : ''}" src="${esc(f.src)}" alt=""${i ? ' loading="lazy"' : ''}>`)
+      .join('');
+    const caption = $('frame-caption');
+    const layers = [...document.querySelectorAll('.frame')];
+    let current = 0;
+    const show = (i) => {
+      layers[current].classList.remove('is-on');
+      current = i;
+      layers[current].classList.add('is-on');
+      caption.innerHTML = `<span>${pad(current + 1)} / ${pad(layers.length)}</span>${esc(frames[current].title)}`;
+    };
+    show(0);
+    if (!reduceMotion && layers.length > 1) setInterval(() => show((current + 1) % layers.length), 6500);
+  }
+
+  function renderAbout(p) {
     const cv = data.links.find((l) => l.icon === 'cv');
-
-    const live = data.projects.filter((x) => x.highlight).length;
-    const stats = [
-      [data.projects.length, plural(data.projects.length, 'Project')],
-      live ? [live, live === 1 ? 'Live deployment' : 'Live deployments'] : null,
-      [data.hackathons.length, plural(data.hackathons.length, 'Hackathon')],
-      [(data.certificates || []).length, plural((data.certificates || []).length, 'Certification')]
-    ].filter(Boolean);
-
     const photo = p.photo
       ? `<img src="${esc(p.photo)}" alt="Photo of ${esc(p.name)}">`
       : `<span class="photo-empty">${icons.person}</span>`;
-
-    $('hero').innerHTML = `
-      <div class="hero-inner">
-        <div class="hero-text">
-          <p class="pill reveal"><span class="pill-dot"></span>${esc(p.role)}</p>
-          <h1 class="hero-name reveal">${esc(p.name.split(' ').slice(0, -1).join(' '))} <span class="gradient-text">${esc(p.name.split(' ').slice(-1)[0])}</span></h1>
-          <div class="reveal">${p.bio.map((t) => `<p class="hero-bio">${esc(t)}</p>`).join('')}</div>
-          <div class="hero-actions reveal">
-            <a class="btn btn--primary" href="#projects">View my work ${icons.arrow}</a>
-            ${cv ? `<a class="btn btn--ghost" href="${esc(cv.href)}"${cv.download ? ' download' : ''}>${icons.cv} ${esc(cv.label)}</a>` : ''}
-          </div>
+    $('about-inner').innerHTML = `
+      <figure class="portrait">${photo}</figure>
+      <div class="about-copy">
+        ${p.bio.map((t, i) => `<p class="${i ? 'about-text' : 'about-lead'}">${esc(t)}</p>`).join('')}
+        <div class="actions">
+          <a class="btn btn--primary" href="#projects">View projects</a>
+          ${cv ? `<a class="btn btn--ghost" href="${esc(cv.href)}"${cv.download ? ' download' : ''}>${icons.cv}${esc(cv.label)}</a>` : ''}
         </div>
-        <figure class="hero-photo reveal">
-          <div class="photo-ring">${photo}</div>
-        </figure>
-      </div>
-      <dl class="stats reveal">
-        ${stats.map(([n, label]) => `<div class="stat"><dt>${esc(label)}</dt><dd>${n}</dd></div>`).join('')}
-      </dl>`;
-    document.title = `${p.name} · ${p.role}`;
+      </div>`;
   }
 
-  // ---------- projects: Cover Flow ----------
-  const browserFrame = (src, url) => `
-    <div class="browser">
-      <div class="browser-bar"><span></span><span></span><span></span>${url ? `<em>${esc(url)}</em>` : ''}</div>
-      <div class="browser-view">${src ? `<img src="${esc(src)}" alt="" loading="lazy" draggable="false">` : `<span class="media-empty">${icons.image}</span>`}</div>
-    </div>`;
-
+  // ---------- projects: Cover Flow of large prints ----------
   const showcase = { pos: 0, n: 0, slides: [], dots: [] };
   const mod = (a, n) => ((a % n) + n) % n;
   // shortest signed distance from a to b around a loop of n items
@@ -108,22 +95,20 @@
     const stage = $('stage');
     stage.innerHTML = order
       .map(({ p, i }, k) => {
-        const pl = p.links || {};
+        const thumb = thumbOf(p);
+        const meta = [p.year, p.highlight].filter(Boolean).map(esc).join('<span class="sep" aria-hidden="true"></span>');
         return `
-        <article class="slide${p.highlight ? ' slide--featured' : ''}" data-slide="${k}" data-project="${i}"
+        <article class="slide" data-slide="${k}" data-project="${i}"
                  aria-roledescription="slide" aria-label="${k + 1} of ${order.length}: ${esc(p.title)}">
           <div class="slide-face">
-          ${browserFrame(thumbOf(p), p.tabs ? '' : hostOf(pl.demo))}
-          <div class="slide-body">
-            <div class="slide-top">
-              ${p.highlight ? `<p class="badge">${icons.shield}${esc(p.highlight)}</p>` : ''}
-              ${p.year ? `<span class="card-year">${esc(p.year)}</span>` : ''}
+            <div class="print">${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" draggable="false">` : `<span class="media-empty">${icons.image}</span>`}</div>
+            <div class="slide-caption">
+              ${meta ? `<p class="slide-meta">${meta}</p>` : ''}
+              <h3 class="slide-title">${esc(p.title)}</h3>
+              <p class="slide-summary">${esc(p.summary)}</p>
+              ${p.tech && p.tech.length ? `<p class="slide-credits">${esc(p.tech.join(', '))}</p>` : ''}
+              <button type="button" class="slide-open" data-open="${i}" aria-haspopup="dialog">View project</button>
             </div>
-            <h3 class="slide-title">${esc(p.title)}</h3>
-            <p class="slide-summary">${esc(p.summary)}</p>
-            ${p.tech && p.tech.length ? `<ul class="tags">${tagList(p.tech)}</ul>` : ''}
-            <button type="button" class="slide-open" data-open="${i}" aria-haspopup="dialog">View case study ${icons.arrow}</button>
-          </div>
           </div>
         </article>`;
       })
@@ -177,10 +162,10 @@
     layout();
   }
 
-  // the stage is as tall as the tallest slide, so the nav buttons never jump or overlap
+  // the stage is as tall as the tallest slide, so the controls never jump or overlap
   function fitStage() {
     const tallest = Math.max(...showcase.slides.map((s) => s.offsetHeight));
-    $('stage').style.height = `${tallest + 30}px`;
+    $('stage').style.height = `${tallest + 24}px`;
   }
 
   function step(delta) { showcase.pos += delta; layout(); }
@@ -192,12 +177,11 @@
     const front = mod(pos, n);
 
     slides.forEach((slide, k) => {
-      // the front slide faces you; the others tilt away and dim
+      // the front print faces you; the others turn away into the dark
       const off = loopOffset(k, front, n);
       const dist = Math.abs(off);
-      slide.style.transform = `translateX(${off * 62}%) translateZ(${-dist * 260}px) rotateY(${-off * 42}deg)`;
+      slide.style.transform = `translateX(${off * 64}%) translateZ(${-dist * 280}px) rotateY(${-off * 38}deg)`;
       slide.style.zIndex = String(300 - dist);
-      slide.style.setProperty('--dim', dist ? '0.5' : '1');
       slide.style.visibility = dist > 2 ? 'hidden' : '';
       const isFront = k === front;
       slide.classList.toggle('is-front', isFront);
@@ -211,10 +195,10 @@
     });
     fitStage();
     const title = slides[front].querySelector('.slide-title').textContent;
-    $('showcase-count').textContent = `${String(front + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')} · ${title}`;
+    $('showcase-count').innerHTML = `<span>${pad(front + 1)} / ${pad(n)}</span><span class="sr-only">: ${esc(title)}</span>`;
   }
 
-  // ---------- project modal ----------
+  // ---------- project details (lightbox) ----------
   const modal = $('modal');
   const modalBody = $('modal-body');
   const closeBtn = modal.querySelector('.modal-close');
@@ -232,8 +216,8 @@
   // A blank link shows a disabled "coming soon" button; a missing one shows nothing.
   const projectLink = (href, icon, label, primary) =>
     href
-      ? `<a class="btn${primary ? ' btn--primary' : ' btn--ghost'}" href="${esc(href)}"${linkAttrs(href)}>${icon} ${label}</a>`
-      : `<span class="btn btn--disabled" aria-disabled="true">${icon} ${label} <small>Coming soon</small></span>`;
+      ? `<a class="btn${primary ? ' btn--primary' : ' btn--ghost'}" href="${esc(href)}"${linkAttrs(href)}>${icon}${label}</a>`
+      : `<span class="btn btn--disabled" aria-disabled="true">${icon}${label} <small>Coming soon</small></span>`;
   const actionsOf = (l) => {
     if (!l) return '';
     const btns = [
@@ -252,7 +236,7 @@
     </div>
     ${tabs.map((t, k) => `
       <div class="tab-panel" role="tabpanel" id="ppanel-${k}" aria-labelledby="ptab-${k}"${k === 0 ? '' : ' hidden'}>
-        ${t.status ? `<p class="tab-status${/not yet/i.test(t.status) ? ' tab-status--pending' : ''}">${/not yet/i.test(t.status) ? icons.clock : icons.shield}${esc(t.status)}</p>` : ''}
+        ${t.status ? `<p class="tab-status${/not yet/i.test(t.status) ? ' tab-status--pending' : ''}">${esc(t.status)}</p>` : ''}
         ${t.description ? `<p class="tab-desc">${esc(t.description)}</p>` : ''}
         ${t.links ? actionsOf(t.links).replace('modal-actions', 'modal-actions modal-actions--tab') : ''}
         <div class="gallery">${galleryOf(t.images)}</div>
@@ -260,15 +244,13 @@
 
   function renderDetails(p) {
     const gallery = galleryOf(p.images);
-
-    const meta = [p.year, p.role].filter(Boolean).map(esc).join(' &middot; ');
-
+    const meta = [p.year, p.role].filter(Boolean).map(esc).join('<span class="sep" aria-hidden="true"></span>');
     return `
-      ${meta ? `<p class="kicker">${meta}</p>` : ''}
+      ${meta ? `<p class="modal-meta">${meta}</p>` : ''}
       <h2 class="modal-title" id="modal-title">${esc(p.title)}</h2>
-      ${p.highlight ? `<p class="notice">${icons.shield}<span>${esc(p.highlightDetail || p.highlight)}</span></p>` : ''}
+      ${p.highlight ? `<p class="notice">${esc(p.highlightDetail || p.highlight)}</p>` : ''}
       <div class="modal-text">${p.description.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
-      ${p.tech && p.tech.length ? `<h3 class="label">Tech stack</h3><ul class="tags">${tagList(p.tech)}</ul>` : ''}
+      ${p.tech && p.tech.length ? `<h3 class="label">Built with</h3><ul class="tags">${tagList(p.tech)}</ul>` : ''}
       ${p.tabs && p.tabs.length ? '' : actionsOf({ demo: '', repo: '', ...(p.links || {}) })}
       ${p.tabs && p.tabs.length
         ? `<h3 class="label">Screenshots</h3>${tabsOf(p.tabs)}`
@@ -322,13 +304,12 @@
 
   // ---------- skills ----------
   function renderSkills(groups) {
-    $('skill-grid').innerHTML = groups
+    $('skills-list').innerHTML = groups
       .map(
         (g) => `
-        <div class="panel skill-group reveal">
-          <span class="icon-tile">${icons[g.group] || icons.code}</span>
-          <h3 class="panel-title">${esc(g.group)}</h3>
-          <ul class="tags tags--loose">${tagList(g.items)}</ul>
+        <div class="skill-group">
+          <h3 class="skill-title">${esc(g.group)}</h3>
+          <ul>${g.items.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
         </div>`
       )
       .join('');
@@ -345,60 +326,44 @@
 
   function renderHackathons(events) {
     const sorted = [...events].sort((a, b) => String(b.date).localeCompare(String(a.date)));
-    $('timeline').innerHTML = sorted
+    $('awards').innerHTML = sorted
       .map((ev) => {
-        const meta = [
-          ev.role ? esc(ev.role) : '',
-          // skip the date when the event name already says it (e.g. "ICON Hackathon 2026")
-          ev.date && !String(ev.name).includes(formatDate(ev.date))
-            ? `<time datetime="${esc(ev.date)}">${esc(formatDate(ev.date))}</time>`
-            : ''
-        ].filter(Boolean).join(' &middot; ');
-        const champion = /champion|1st place|winner/i.test(ev.result || '');
+        // skip the date when the event name already says it (e.g. "ICON Hackathon 2026")
+        const year = ev.date && !String(ev.name).includes(formatDate(ev.date)) ? formatDate(ev.date) : '';
+        const proofs = proofSlot(ev.photo, 'Photo', `${ev.name} photo`) + proofSlot(ev.certificate, 'Certificate', `${ev.name} certificate`);
         return `
-        <li class="timeline-item reveal">
-          <span class="timeline-dot${champion ? ' timeline-dot--gold' : ''}" aria-hidden="true"></span>
-          <div class="panel timeline-card">
-            <div class="timeline-main">
-              <div class="timeline-top">
-                <div>
-                  <h3 class="panel-title">${esc(ev.name)}</h3>
-                  ${meta ? `<p class="timeline-role">${meta}</p>` : ''}
-                </div>
-                ${ev.result ? `<span class="result${champion ? ' result--gold' : ''}">${icons.trophy}${esc(ev.result)}</span>` : ''}
-              </div>
-              ${ev.note ? `<p class="timeline-note">${esc(ev.note)}</p>` : ''}
-            </div>
-            ${ev.photo || ev.certificate ? `<div class="proofs">
-              ${proofSlot(ev.photo, 'Photo', `${ev.name} photo`)}
-              ${proofSlot(ev.certificate, 'Certificate', `${ev.name} certificate`)}
-            </div>` : ''}
+        <li class="award">
+          <p class="award-result">${esc(ev.result || '')}</p>
+          <div class="award-body">
+            <h3 class="award-event">${esc(ev.name)}</h3>
+            ${year || ev.role ? `<p class="award-meta">${[ev.role, year].filter(Boolean).map(esc).join(', ')}</p>` : ''}
+            ${ev.note ? `<p class="award-note">${esc(ev.note)}</p>` : ''}
+            ${proofs ? `<div class="proofs">${proofs}</div>` : ''}
           </div>
         </li>`;
       })
       .join('');
   }
 
-  // ---------- certificates ----------
+  // ---------- certificates: shown like a framed print with a gallery label ----------
   function renderCertificates(certs) {
-    $('cert-grid').innerHTML = (certs || [])
+    $('certs').innerHTML = (certs || [])
       .map(
         (c) => `
-        <article class="panel cert reveal">
+        <figure class="cert">
           <a class="cert-img" href="${esc(c.image)}" target="_blank" rel="noopener" title="Open full size">
             <img src="${esc(c.image)}" alt="${esc(c.title)} certificate" loading="lazy">
           </a>
-          <div class="cert-body">
-            <p class="badge">${icons.shield}Verified credential</p>
-            <h3 class="panel-title">${esc(c.title)}</h3>
+          <figcaption class="cert-label">
+            <h3 class="cert-title">${esc(c.title)}</h3>
             <dl class="cert-meta">
               ${c.issuer ? `<div><dt>Issuer</dt><dd>${esc(c.issuer)}</dd></div>` : ''}
               ${c.date ? `<div><dt>Awarded</dt><dd>${esc(c.date)}</dd></div>` : ''}
-              ${c.credentialId ? `<div><dt>Credential ID</dt><dd><code>${esc(c.credentialId)}</code></dd></div>` : ''}
+              ${c.credentialId ? `<div><dt>Credential ID</dt><dd>${esc(c.credentialId)}</dd></div>` : ''}
             </dl>
-            ${c.verify ? `<a class="text-link" href="${esc(c.verify)}"${linkAttrs(c.verify)}>Verify credential ${icons.arrow}</a>` : ''}
-          </div>
-        </article>`
+            ${c.verify ? `<a class="text-link" href="${esc(c.verify)}"${linkAttrs(c.verify)}>Verify credential</a>` : ''}
+          </figcaption>
+        </figure>`
       )
       .join('');
   }
@@ -410,7 +375,7 @@
       .map(
         (l, i) => `
         <a class="btn${i === 0 ? ' btn--primary' : ' btn--ghost'}" href="${esc(l.href)}"${l.download ? ' download' : ''}${linkAttrs(l.href)}>
-          ${icons[l.icon] || ''} ${esc(l.label)}
+          ${icons[l.icon] || ''}${esc(l.label)}
         </a>`
       )
       .join('');
@@ -424,7 +389,7 @@
     const links = new Map(
       [...document.querySelectorAll('.nav-link')].map((a) => [a.getAttribute('href').slice(1), a])
     );
-    const sections = ['intro', ...links.keys()].map($).filter(Boolean);
+    const sections = ['intro', 'about', ...links.keys()].map((id) => document.querySelector(`section#${id}`)).filter(Boolean);
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -438,26 +403,6 @@
       { rootMargin: '-45% 0px -50% 0px' }
     );
     sections.forEach((s) => observer.observe(s));
-  }
-
-  // ---------- fade elements in as they scroll into view ----------
-  function revealOnScroll() {
-    const items = document.querySelectorAll('.reveal');
-    if (!('IntersectionObserver' in window)) {
-      items.forEach((el) => el.classList.add('in'));
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('in');
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: '0px 0px -8% 0px' }
-    );
-    items.forEach((el) => observer.observe(el));
   }
 
   // ---------- mobile menu ----------
@@ -475,22 +420,22 @@
     window.matchMedia('(min-width: 861px)').addEventListener('change', (e) => { if (e.matches) setOpen(false); });
   }
 
-  // ---------- header gets a background once the page scrolls ----------
+  // ---------- header turns solid once the page scrolls ----------
   function headerOnScroll() {
     const header = document.querySelector('.site-header');
-    const update = () => header.classList.toggle('scrolled', window.scrollY > 8);
+    const update = () => header.classList.toggle('scrolled', window.scrollY > 40);
     update();
     window.addEventListener('scroll', update, { passive: true });
   }
 
   renderHero(data.profile);
+  renderAbout(data.profile);
   renderProjects(data.projects);
   renderSkills(data.skills);
   renderHackathons(data.hackathons);
   renderCertificates(data.certificates);
   renderLinks();
   trackSections();
-  revealOnScroll();
   headerOnScroll();
   mobileMenu();
   // re-measure the stage once fonts/images settle and when the screen size changes
