@@ -1,6 +1,5 @@
 /*
  * All portfolio content lives here. Edit this file to update the site.
- * Everything except the name and role is placeholder text.
  *
  * - profile.photo:       your photo; leave "" to show a placeholder.
  * - certificates[]:      add one entry per certificate (put the image in assets/Certificates/).
@@ -23,7 +22,7 @@ window.PORTFOLIO = {
     role: "Full Stack Project Manager",
     bio: [
       "I plan the roadmap and I write the code. I like turning messy ideas into clear sprints, then shipping them end to end, from database to UI.",
-      "This is placeholder text: swap in a few lines about what you build, the teams you've led, and what you're looking for next."
+      "I've built systems across golf operations, hospitality, education, and games, and won ICON Hackathon 2026."
     ],
     photo: "assets/MyPicture/Narido.jpg"
   },
