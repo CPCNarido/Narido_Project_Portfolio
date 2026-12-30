@@ -3,6 +3,7 @@
 
   const data = window.PORTFOLIO;
   if (!data) return;
+  document.documentElement.classList.add('js');
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -170,10 +171,12 @@
       if (done) return;
       done = true;
       if (save) { try { window.sessionStorage.setItem('saoBootDone', '1'); } catch (e) { /* ignore */ } }
+      document.documentElement.classList.add('is-ready');
+      document.body.classList.add('is-ready');
       boot.classList.add('is-done');
       document.body.classList.remove('is-booting');
       inertRegions.forEach((el) => { if (el && 'inert' in el) el.inert = false; });
-      window.setTimeout(() => { boot.hidden = true; }, 650);
+      window.setTimeout(() => { boot.hidden = true; }, 720);
     };
 
     skip.addEventListener('click', () => finish(true));
@@ -181,12 +184,14 @@
     if (reduceMotion || stored) {
       done = true;
       boot.hidden = true;
+      document.documentElement.classList.add('is-ready');
+      document.body.classList.add('is-ready');
       return;
     }
 
     document.body.classList.add('is-booting');
     inertRegions.forEach((el) => { if (el && 'inert' in el) el.inert = true; });
-    const duration = 2600;
+    const duration = 2400;
     const start = performance.now();
     const tick = (now) => {
       if (done) return;
@@ -208,19 +213,42 @@
     if (reduceMotion) return;
     const wrap = $('particles');
     const frag = document.createDocumentFragment();
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 46; i++) {
       const s = document.createElement('span');
-      s.className = 'particle';
-      const size = (1.6 + Math.random() * 2.4).toFixed(1);
+      s.className = 'particle' + (i % 6 === 0 ? ' particle--gold' : '');
+      const size = (2 + Math.random() * 3.4).toFixed(1);
       s.style.left = (Math.random() * 100).toFixed(2) + '%';
-      s.style.top = (8 + Math.random() * 88).toFixed(2) + '%';
+      s.style.top = (6 + Math.random() * 88).toFixed(2) + '%';
       s.style.width = size + 'px';
       s.style.height = size + 'px';
-      s.style.animationDuration = (10 + Math.random() * 16).toFixed(1) + 's';
-      s.style.animationDelay = '-' + (Math.random() * 18).toFixed(1) + 's';
+      s.style.animationDuration = (8 + Math.random() * 14).toFixed(1) + 's';
+      s.style.animationDelay = '-' + (Math.random() * 20).toFixed(1) + 's';
+      s.style.setProperty('--drift-x', (Math.random() * 90 - 30).toFixed(0) + 'px');
       frag.appendChild(s);
     }
+    for (let i = 0; i < 2; i++) {
+      const star = document.createElement('span');
+      star.className = 'shooting-star';
+      star.style.left = (45 + Math.random() * 40).toFixed(1) + '%';
+      star.style.top = (5 + Math.random() * 34).toFixed(1) + '%';
+      star.style.animationDuration = (8 + i * 5 + Math.random() * 3).toFixed(1) + 's';
+      star.style.animationDelay = (-i * 4).toFixed(1) + 's';
+      frag.appendChild(star);
+    }
     wrap.appendChild(frag);
+  }
+
+  function initScrollFx() {
+    if (reduceMotion) return;
+    const heroBg = document.querySelector('.hero-bg');
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const y = window.scrollY || 0;
+      if (heroBg && y < window.innerHeight * 1.5) heroBg.style.setProperty('--sy', (y * 0.16).toFixed(1) + 'px');
+    };
+    window.addEventListener('scroll', () => { if (!raf) raf = window.requestAnimationFrame(update); }, { passive: true });
+    update();
   }
 
   function initCursor() {
@@ -307,7 +335,29 @@
       </div>
       <div class="hud-stats">
         ${hud.map(([n, label]) => `<div><b>${esc(n)}</b><span>${esc(label)}</span></div>`).join('')}
-      </div>`;
+      </div>
+      <span class="hud-scan" aria-hidden="true"></span>`;
+  }
+
+  // ---------- ambient hero FX (rings, clouds, rising motes) ----------
+  function initHeroFx() {
+    const fx = $('hero-fx');
+    if (!fx) return;
+    fx.innerHTML = `
+      <div class="hero-cloud hero-cloud--a"></div>
+      <div class="hero-cloud hero-cloud--b"></div>
+      <div class="hero-rings"><i></i><i></i><i></i></div>`;
+    if (reduceMotion) return;
+    for (let i = 0; i < 16; i++) {
+      const m = document.createElement('span');
+      m.className = 'hero-mote' + (i % 4 === 0 ? ' hero-mote--gold' : '');
+      m.style.left = (4 + Math.random() * 92).toFixed(1) + '%';
+      m.style.setProperty('--s', (3 + Math.random() * 6).toFixed(1) + 'px');
+      m.style.setProperty('--dur', (8 + Math.random() * 9).toFixed(1) + 's');
+      m.style.setProperty('--delay', '-' + (Math.random() * 17).toFixed(1) + 's');
+      m.style.setProperty('--sway', (Math.random() * 90 - 45).toFixed(0) + 'px');
+      fx.appendChild(m);
+    }
   }
 
   // ---------- floors (projects) ----------
@@ -610,6 +660,10 @@
   const isPowerDrawer = () => window.matchMedia('(max-width: 1180px)').matches;
 
   function setPower(mode) {
+    document.body.classList.remove('power-change');
+    void document.body.offsetWidth;
+    document.body.classList.add('power-change');
+    window.setTimeout(() => document.body.classList.remove('power-change'), 650);
     document.body.dataset.power = mode === 'base' ? '' : mode;
     document.querySelectorAll('.power').forEach((btn) => {
       const on = btn.dataset.power === mode;
@@ -865,7 +919,9 @@
   initModal();
   initPowers();
   initParticles();
+  initHeroFx();
   initCursor();
   initHeroParallax();
+  initScrollFx();
   initReveals();
 })();

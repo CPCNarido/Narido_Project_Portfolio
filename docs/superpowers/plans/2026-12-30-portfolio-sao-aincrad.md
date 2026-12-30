@@ -19,6 +19,7 @@
 - [x] **Case File modal:** dark glass dialog, highlight notice, descriptions, loadout chips, EaglePoint Application/Website tabs, status/links/disabled Coming soon, gallery, focus trap, return focus, Escape/backdrop close.
 - [x] **Sword Skills + FX:** fixed desktop rail (Base, Dual Blades, Teleport, Crystal), mobile drawer with backdrop/close, body data-power accent/FX layers, speed-line/dual-slash/crystal/hud/particles, cursor glow, hero parallax; System + mobile menu wiring.
 - [x] **Figma:** created new SAO file; seeded real imagery via temporary local captures (deleted after harvesting); built local tokens/styles/components, Design System frame, 7 desktop frames, 6 mobile frames, interaction notes frame; exported and visually checked key frames.
+- [x] **Motion pass:** amplified boot, load choreography, hero ambience (clouds/rings/motes/particles/shooting stars/HUD scan), button sheen, power FX animations, section ambience, reveal stagger, hover motion; verified reduced-motion keeps content visible.
 - [x] **Verification + docs:** headless Chrome test suite 40/40 passing; no console errors; no overflow at 1440/1180/1024/760/390/360; reduced-motion path checked; replaced stale isometric docs with final SAO spec + plan.
 
 ## Final checklist

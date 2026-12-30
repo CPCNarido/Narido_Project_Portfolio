@@ -45,6 +45,17 @@ An earlier Figma file (`Portfolio 3D — Isometric Project Desk`) is superseded 
 10. **Sword Skills rail** — fixed right rail on desktop (opened by default; System toggles it). On ≤1180px it becomes a drawer opened from the header/mobile menu with backdrop and close button. Clicking an active mode returns to Base; choosing a mode on mobile closes the drawer.
 11. **BGM** — synthesized quiet Web Audio arpeggio (no asset); all `[data-bgm]` controls stay in sync and audio only starts from a user gesture.
 
+## Motion layer (second pass)
+
+After first delivery the user asked for more movement and a closer feel to the Voyage reference. Added and verified:
+
+- **Boot:** slow castle Ken Burns pan, moving scanline texture, rotating orbital arcs, pulsing portal diamond with zooming castle crop, glowing/breathing `LINK START`, shimmering progress bar, blinking status caret, and a scale/blur fade-out into the site.
+- **Load choreography:** `html.js` + `is-ready` staged entrance — hero copy children rise and de-blur in sequence, then the Player HUD slides/scales in and the scroll cue fades in.
+- **Hero ambience:** slow drifting/zooming background, layered drifting cloud fog, three breathing halo rings over the castle (one rotating dashed ring), 16 rising cyan/gold motes, 46 global particles + 2 periodic shooting stars, scanning light bar inside the HUD, flowing HP/SP bars, gradient shimmer on gradient titles, pulsing section accent titles, animated scroll cue, button sheen.
+- **Powers:** switching powers triggers an inset accent flash; Dual Blades adds pulsing slashes plus a repeating slash sweep; Teleport spins two opposite conic tunnels and pulses/zooms the hero background; Crystal adds glowing emerald/gold shards with pulse/float and ambient glow.
+- **Sections:** breathing floors glow, panning map art, sliding holo grid, sweeping shine on the active floor bar, pulsing active dot, growing boss-window accent beam, slide/blur Boss Room swap, staggered card-rise reveals for inventory/raid/player/contact, flowing top accent bars, rotating raid medal rings, hover lifts and glows, panning/filtering Contact backdrop.
+- **Reduced motion:** every new animation is disabled or static under `prefers-reduced-motion: reduce`; hero content shows immediately, particles/FX/cursor/hud scan are hidden, and all interactions still pass.
+
 ## Accessibility and motion
 
 - Landmarks, skip link, keyboard access to floors (Tab to map; ↑/↓/←/→/Home/End; Enter/Space), dots, modal tabs (roving focus + arrow keys), filters (`aria-pressed`), menu/drawer (`aria-expanded`), live counts (`aria-live`).
