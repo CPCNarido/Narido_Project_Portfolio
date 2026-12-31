@@ -54,6 +54,125 @@
     .map((p, i) => ({ ...p, _source: i, _accent: FLOOR_ACCENTS[i % FLOOR_ACCENTS.length] || FALLBACK_ACCENT }))
     .sort((a, b) => (b.highlight ? 1 : 0) - (a.highlight ? 1 : 0));
 
+  // ---------- world mode state ----------
+  const STATION_IDS = ['intro', 'projects', 'about', 'skills', 'proof', 'links'];
+  const STATION_LABELS = { intro: 'Intro', projects: 'Floors', about: 'Player', skills: 'Inventory', proof: 'Raid Log', links: 'Contact' };
+
+  function supportsWebGL() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+    } catch (e) { return false; }
+  }
+
+  const worldMode = supportsWebGL();
+  if (worldMode) document.documentElement.classList.add('world');
+  let worldFallback = !worldMode;
+  let worldReady = false;
+  let bootDone = false;
+  let revealed = false;
+  let fallbackSetup = false;
+  let worldFailTimer = 0;
+  let initialStation = 'intro';
+  let bootOverlay = null;
+  const worldActive = () => worldMode && !worldFallback;
+  const dispatchWorld = (type, detail) => document.dispatchEvent(new CustomEvent(type, { detail: detail || {} }));
+  const stationFromHash = () => {
+    const id = (window.location.hash || '').slice(1);
+    return STATION_IDS.indexOf(id) !== -1 ? id : null;
+  };
+
+  function setInert(on) {
+    [document.querySelector('.site-header'), $('main'), document.querySelector('.site-footer'), $('powers'), $('station-cue')].forEach((el) => {
+      if (el && 'inert' in el) el.inert = on;
+    });
+  }
+
+  function showStation(id) {
+    STATION_IDS.forEach((sid) => {
+      const el = $(sid);
+      if (el) el.hidden = sid !== id;
+    });
+    document.body.dataset.station = id;
+  }
+
+  function revealWorld() {
+    if (!worldActive() || revealed) return;
+    revealed = true;
+    document.documentElement.classList.add('is-ready');
+    document.body.classList.add('is-ready');
+    document.body.classList.remove('is-booting');
+    setInert(false);
+    const cue = $('station-cue');
+    if (cue) cue.hidden = false;
+    if (bootOverlay && !bootOverlay.hidden) {
+      bootOverlay.classList.add('is-done');
+      window.setTimeout(() => { bootOverlay.hidden = true; }, 720);
+    }
+    if (worldReady) dispatchWorld('aincrad:station', { id: initialStation, instant: reduceMotion });
+  }
+
+  function revealFallback(instant) {
+    revealed = true;
+    document.documentElement.classList.add('is-ready');
+    document.body.classList.add('is-ready');
+    document.body.classList.remove('is-booting');
+    setInert(false);
+    if (!bootOverlay || bootOverlay.hidden) return;
+    bootOverlay.classList.add('is-done');
+    if (instant) bootOverlay.hidden = true;
+    else window.setTimeout(() => { bootOverlay.hidden = true; }, 720);
+  }
+
+  function initFallbackOnly() {
+    initParticles();
+    initHeroFx();
+    initHeroParallax();
+    initScrollFx();
+    initNavTracking();
+    initReveals();
+  }
+
+  function setupFallback(reason) {
+    if (fallbackSetup) return;
+    fallbackSetup = true;
+    worldFallback = true;
+    window.clearTimeout(worldFailTimer);
+    document.documentElement.classList.remove('world');
+    document.documentElement.dataset.fallback = reason || 'failed';
+    STATION_IDS.forEach((sid) => { const el = $(sid); if (el) el.hidden = false; });
+    const cue = $('station-cue');
+    if (cue) cue.hidden = true;
+    document.querySelectorAll('.contact-footer').forEach((el) => el.remove());
+    delete document.body.dataset.station;
+    initFallbackOnly();
+    if (bootDone && !revealed) revealFallback(true);
+  }
+
+  function failWorld(reason) {
+    if (worldActive()) setupFallback(reason);
+  }
+
+  function initWorldBridge() {
+    document.addEventListener('aincrad:ready', () => {
+      worldReady = true;
+      window.clearTimeout(worldFailTimer);
+      if (!worldActive()) return;
+      if (revealed) dispatchWorld('aincrad:station', { id: initialStation, instant: reduceMotion });
+      else if (bootDone) revealWorld();
+    });
+    document.addEventListener('aincrad:failed', (e) => failWorld(e.detail && e.detail.reason));
+  }
+
+  function loadWorld() {
+    worldFailTimer = window.setTimeout(() => { if (!worldReady) failWorld('timeout'); }, 6000);
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = 'world.js?v=2026123101';
+    script.onerror = () => failWorld('script-load');
+    document.body.appendChild(script);
+  }
+
   // ---------- header + mobile menu ----------
   function renderChrome() {
     const p = data.profile;
@@ -150,12 +269,12 @@
 
   function initBoot() {
     const boot = $('boot');
+    bootOverlay = boot;
     const fill = $('boot-fill');
     const percent = $('boot-percent');
     const status = $('boot-status');
     const bar = $('boot-bar');
     const skip = $('boot-skip');
-    const inertRegions = [document.querySelector('.site-header'), $('main'), document.querySelector('.site-footer'), $('powers')];
     const messages = [
       [0, 'Initializing NerveGear…'],
       [26, 'Synchronizing Aincrad floors…'],
@@ -167,30 +286,36 @@
     let stored = false;
     try { stored = window.sessionStorage.getItem('saoBootDone') === '1'; } catch (e) { stored = false; }
 
-    const finish = (save) => {
+    const finish = (save, revealNow) => {
       if (done) return;
       done = true;
+      bootDone = true;
       if (save) { try { window.sessionStorage.setItem('saoBootDone', '1'); } catch (e) { /* ignore */ } }
-      document.documentElement.classList.add('is-ready');
-      document.body.classList.add('is-ready');
-      boot.classList.add('is-done');
-      document.body.classList.remove('is-booting');
-      inertRegions.forEach((el) => { if (el && 'inert' in el) el.inert = false; });
-      window.setTimeout(() => { boot.hidden = true; }, 720);
+      if (!worldActive()) { revealFallback(false); return; }
+      if (revealNow || worldReady) revealWorld();
+      else status.textContent = 'Entering Aincrad…';
     };
 
-    skip.addEventListener('click', () => finish(true));
+    skip.addEventListener('click', () => finish(true, true));
 
-    if (reduceMotion || stored) {
+    if (reduceMotion || stored || initialStation !== 'intro') {
       done = true;
+      bootDone = true;
       boot.hidden = true;
+      boot.classList.add('is-done');
+      revealed = true;
       document.documentElement.classList.add('is-ready');
       document.body.classList.add('is-ready');
+      setInert(false);
+      if (worldActive()) {
+        $('station-cue').hidden = false;
+        if (worldReady) dispatchWorld('aincrad:station', { id: initialStation, instant: reduceMotion });
+      }
       return;
     }
 
     document.body.classList.add('is-booting');
-    inertRegions.forEach((el) => { if (el && 'inert' in el) el.inert = true; });
+    setInert(true);
     const duration = 2400;
     const start = performance.now();
     const tick = (now) => {
@@ -904,6 +1029,7 @@
   }
 
   // ---------- boot ----------
+  initialStation = stationFromHash() || 'intro';
   renderChrome();
   renderHero();
   renderAbout();
@@ -912,16 +1038,17 @@
   renderContact();
   initHeader();
   initBgm();
+  if (worldActive()) showStation(initialStation);
   initBoot();
   initMobileMenu();
-  initNavTracking();
   initFloors();
   initModal();
   initPowers();
-  initParticles();
-  initHeroFx();
   initCursor();
-  initHeroParallax();
-  initScrollFx();
-  initReveals();
+  if (worldActive()) {
+    initWorldBridge();
+    loadWorld();
+  } else {
+    initFallbackOnly();
+  }
 })();
